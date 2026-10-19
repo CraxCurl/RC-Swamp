@@ -233,6 +233,42 @@ html, body {
   color: #60a5fa;
 }
 
+.pill-neon-green {
+  color: #00ff88;
+  border-color: rgba(0, 255, 136, 0.4);
+  background: rgba(0, 255, 136, 0.08);
+}
+.pill-neon-green .pill-dot {
+  background: #00ff88;
+  box-shadow: 0 0 8px #00ff88, 0 0 14px rgba(0, 255, 136, 0.6);
+  animation: neonPulse 1.6s infinite ease-in-out;
+}
+
+@keyframes neonPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.25); }
+}
+
+.tag-neon-green {
+  background: rgba(0, 255, 136, 0.12) !important;
+  border: 1px solid rgba(0, 255, 136, 0.45) !important;
+  color: #00ff88 !important;
+}
+
+.tag-red {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #ef4444 !important;
+}
+
+.text-purple {
+  color: #c084fc !important;
+}
+
+.text-emerald {
+  color: #10b981 !important;
+}
+
 /* Header Right Buttons */
 .aerolink-header-right {
   display: flex;
@@ -304,6 +340,31 @@ html, body {
   transform: translateY(-1px);
 }
 
+/* Purple High-Contrast Secondary Swarm Button */
+.btn-purple-glow {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(139, 92, 246, 0.35) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.65);
+  color: #f3e8ff;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+  transition: all 0.15s ease;
+}
+
+.btn-purple-glow:hover {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35) 0%, rgba(139, 92, 246, 0.5) 100%);
+  border-color: #c084fc;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.45);
+  transform: translateY(-1px);
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
@@ -342,26 +403,35 @@ button:disabled {
 /* Keep the cockpit itself in one viewport. Long-lived output remains inside
    its own terminal/modal panes instead of making the document scroll. */
 @media (min-width: 901px) {
-  .col-left, .col-center, .col-right { height: 100%; }
-  .col-left { gap: clamp(5px, 1.2vh, 12px); }
-  .col-center { gap: clamp(5px, 1.2vh, 12px); }
-  .attitude-card { flex: 1.05 1 0; min-height: 0; }
-  .command-card { flex: 0.9 1 0; min-height: 0; }
-  .cockpit-imu-card { flex: 0.8 1 0; min-height: 0; overflow: hidden; }
-  .video-card { flex: 1.45 1 0; min-height: 0; }
-  .joystick-card { flex: 0.75 1 0; min-height: 0; }
+  .col-left, .col-center, .col-right {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .col-left { gap: clamp(5px, 1vh, 10px); }
+  .col-center { gap: clamp(5px, 1vh, 10px); }
+  .col-right { gap: clamp(5px, 1vh, 10px); }
+  .master-attitude-card { flex: 1.25 1 0; min-height: 0; overflow-y: auto; }
+  .command-card { flex: 0.85 1 0; min-height: 0; }
+  .cockpit-imu-card { flex: 0.7 1 0; min-height: 0; overflow-y: auto; }
+  .swarm-coordination-card { flex-shrink: 0; min-height: 0; }
+  .video-card { flex: 1.15 1 0; min-height: 0; }
+  .joystick-card { flex: 0.7 1 0; min-height: 0; }
+  .slave-telemetry-card { flex: 1.25 1 0; min-height: 0; overflow-y: auto; }
+  .terminal-card { flex: 0.85 1 0; min-height: 0; }
   .video-viewport-wrapper { min-height: 0; }
-  .horizon-sphere-wrapper { padding: clamp(4px, 1.2vh, 12px) 0; }
-  .attitude-canvas { width: clamp(110px, 19vh, 180px); height: clamp(110px, 19vh, 180px); }
-  .command-card { padding: clamp(5px, 1.2vh, 10px); gap: clamp(4px, 1vh, 8px); }
-  .cmd-btn { padding: clamp(4px, 1vh, 10px) 6px; }
-  .cmd-icon-circle { width: clamp(22px, 4vh, 32px); height: clamp(22px, 4vh, 32px); }
-  .joysticks-pod-container { padding: clamp(5px, 1.2vh, 10px) 14px; }
-  .aero-stick-base { width: clamp(82px, 16vh, 130px); height: clamp(82px, 16vh, 130px); }
+  .horizon-sphere-wrapper { padding: clamp(2px, 0.8vh, 8px) 0; }
+  .attitude-canvas { width: clamp(90px, 15vh, 160px); height: clamp(90px, 15vh, 160px); }
+  .command-card { padding: clamp(4px, 1vh, 8px); gap: clamp(4px, 1vh, 6px); }
+  .cmd-btn { padding: clamp(4px, 1vh, 8px) 6px; }
+  .cmd-icon-circle { width: clamp(20px, 3.5vh, 28px); height: clamp(20px, 3.5vh, 28px); }
+  .joysticks-pod-container { padding: clamp(4px, 1vh, 8px) 10px; }
+  .aero-stick-base { width: clamp(75px, 14vh, 120px); height: clamp(75px, 14vh, 120px); }
   .outer-ring { width: 72%; height: 72%; }
   .mid-ring { width: 42%; height: 42%; }
-  .cockpit-imu-card { gap: clamp(3px, 0.8vh, 8px); }
-  .coord-pill { padding: clamp(3px, 0.8vh, 6px); }
+  .cockpit-imu-card { gap: clamp(3px, 0.8vh, 6px); }
+  .coord-pill { padding: clamp(2px, 0.6vh, 5px); }
   .cockpit-sensor-notice { display: none; }
 }
 
@@ -422,11 +492,264 @@ button:disabled {
   border-radius: var(--radius-xs);
 }
 
-.badge-armed {
-  background: rgba(34, 197, 94, 0.15);
-  border-color: rgba(34, 197, 94, 0.4);
-  color: var(--vercel-emerald);
+/* ==================== SWARM COORDINATION & KINEMATICS ==================== */
+.swarm-coordination-card {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(8, 12, 20, 0.95) 100%);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
 }
+
+.swarm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-swarm-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-swarm-sync:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.btn-swarm-sync.active {
+  background: rgba(0, 255, 136, 0.12);
+  border-color: rgba(0, 255, 136, 0.6);
+  color: #00ff88;
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #666666;
+  transition: all 0.2s ease;
+}
+
+.btn-swarm-sync.active .sync-dot {
+  background: #00ff88;
+  box-shadow: 0 0 8px #00ff88;
+  animation: neonPulse 1.6s infinite ease-in-out;
+}
+
+.swarm-metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.swarm-metric-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-xs);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swarm-box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.swarm-metric-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.3px;
+}
+
+.swarm-metric-val {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.swarm-meter-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.swarm-meter-bar {
+  height: 100%;
+  background: #00e5ff;
+  transition: width 0.1s ease;
+  border-radius: 2px;
+}
+
+.swarm-velocities-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.4);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.swarm-vel-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.vel-node-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: 0.5px;
+}
+
+.vel-values-group {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.swarm-vel-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 8px;
+}
+
+.swarm-action-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.btn-swarm-cmd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-swarm-cmd.cmd-takeoff {
+  background: rgba(0, 112, 243, 0.15);
+  border: 1px solid rgba(0, 112, 243, 0.5);
+  color: #60a5fa;
+}
+.btn-swarm-cmd.cmd-takeoff:hover {
+  background: rgba(0, 112, 243, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(0, 112, 243, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-swarm-cmd.cmd-land {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
+.btn-swarm-cmd.cmd-land:hover {
+  background: rgba(245, 158, 11, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-swarm-cmd.cmd-calib {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #4ade80;
+}
+.btn-swarm-cmd.cmd-calib:hover {
+  background: rgba(34, 197, 94, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-swarm-cmd.cmd-kill {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  color: #f87171;
+}
+.btn-swarm-cmd.cmd-kill:hover {
+  background: var(--vercel-red);
+  color: #ffffff;
+  box-shadow: 0 0 14px var(--vercel-red-glow);
+  transform: translateY(-1px);
+}
+
+/* Master & Slave Attitude Cards */
+.master-attitude-card {
+  border-color: rgba(0, 112, 243, 0.3);
+}
+
+.slave-telemetry-card {
+  border-color: rgba(168, 85, 247, 0.35);
+}
+.slave-telemetry-card .card-header {
+  background: rgba(168, 85, 247, 0.05);
+}
+
+.term-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.term-target-select {
+  background: #0a0a0a;
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  padding: 4px 6px;
+  outline: none;
+}
+.term-target-select:focus {
+  border-color: var(--border-bright);
+}
+
+.term-mesh { color: #00ff88; }
+.term-sync { color: #c084fc; }
 
 /* ==================== COLUMN 1 (LEFT) ==================== */
 .col-left {
@@ -575,7 +898,7 @@ button:disabled {
 
 .command-secondary-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 

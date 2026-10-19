@@ -31,36 +31,55 @@
 
         <!-- Status Badges Strip -->
         <div class="status-strip">
-          <button id="btnBtStatusPill" class="pill-badge pill-red" title="Bluetooth Link Status - Click to Connect">
+          <button id="btnMasterStatusPill" class="pill-badge pill-red" title="Master (ESP32_Drone) Node 1 Link Status">
             <span class="pill-dot"></span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
-            <span id="btStatusText">BT DISCONNECTED</span>
+            <span id="masterStatusText">MASTER: DISCONNECTED</span>
           </button>
 
-          <div id="droneUdpPill" class="pill-badge pill-green">
+          <button id="btnSlaveStatusPill" class="pill-badge pill-red" title="Slave (ESP32_Drone_Slave) Node 2 Link Status">
+            <span class="pill-dot"></span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span id="slaveStatusText">SLAVE: DISCONNECTED</span>
+          </button>
+
+          <!-- ESP-NOW Inter-Drone Link status badge -->
+          <div id="espNowLinkBadge" class="pill-badge pill-red" title="ESP-NOW Peer-to-Peer Inter-Drone Link Status">
             <span class="pill-dot"></span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-            <span id="droneUdpText">DRONE UDP :8090</span>
+            <span id="espNowLinkText">ESP-NOW LINK: OFFLINE</span>
           </div>
 
-          <div id="heartbeatPill" class="pill-badge pill-darkblue">
+          <!-- Swarm Sync Status Badge -->
+          <div id="swarmSyncBadge" class="pill-badge pill-darkblue" title="Master-to-Slave Command Mirroring Status">
+            <span class="pill-dot"></span>
+            <span id="swarmSyncBadgeText">SWARM SYNC: OFF</span>
+          </div>
+
+          <div id="droneUdpPill" class="pill-badge pill-green" title="Direct Drone UDP Link">
+            <span class="pill-dot"></span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span id="heartbeatText">25Hz HEARTBEAT #0</span>
+            <span id="droneUdpText">DRONE UDP :8090</span>
           </div>
         </div>
       </div>
 
-      <!-- Header Right Action Controls -->
+      <!-- Header Right Action Controls: Dual Connection Bar -->
       <div class="aerolink-header-right">
-        <button id="btnEsp32Setup" class="btn-slate" title="Configure ESP32 &amp; Drone Settings">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>ESP32 Setup</span>
+        <button id="btnConnectMaster" class="btn-cyan-glow" title="Connect Master (ESP32_Drone) via Web Serial at 115200 Baud">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+          <span id="btnConnectMasterText">Connect Master (ESP32_Drone)</span>
         </button>
 
-        <button id="btnConnectBt" class="btn-cyan-glow" title="Connect to ESP32 over USB Serial or Bluetooth SPP">
+        <button id="btnConnectSlave" class="btn-purple-glow" title="Connect Slave (ESP32_Drone_Slave) via Web Serial at 115200 Baud">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
-          <span>CONNECT ESP32 (USB / BT)</span>
+          <span id="btnConnectSlaveText">Connect Slave (ESP32_Drone_Slave)</span>
         </button>
+
+        <!-- Hidden backward-compatible anchor for legacy scripts -->
+        <button id="btnConnectBt" class="hide"></button>
+        <button id="btnBtStatusPill" class="hide"><span id="btStatusText"></span></button>
+        <span id="heartbeatText" class="hide"></span>
 
         <button id="btnImuStudio" class="btn-slate btn-highlight" title="L3GD20H Gyro &amp; BMP180 Baro Telemetry [I]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
@@ -89,19 +108,21 @@
       <!-- ==================== COLUMN 1 (LEFT) ==================== -->
       <div class="col-left">
         
-        <!-- CARD 1: FLIGHT ATTITUDE INDICATOR -->
-        <div class="aero-card attitude-card">
+        <!-- CARD 1: MASTER DRONE (NODE 1) ATTITUDE & TELEMETRY -->
+        <div class="aero-card attitude-card master-attitude-card">
           <div class="card-header">
             <div class="card-title-wrap">
               <svg class="title-icon text-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-              <h3>FLIGHT ATTITUDE INDICATOR</h3>
+              <h3>MASTER DRONE (NODE 1)</h3>
             </div>
             <span id="armedStatusBadge" class="badge-disarmed">DISARMED</span>
           </div>
 
           <!-- Artificial Horizon Sphere -->
           <div class="horizon-sphere-wrapper">
-            <canvas id="attitudeCanvas" class="attitude-canvas" width="220" height="220"></canvas>
+            <canvas id="attitudeCanvasMaster" class="attitude-canvas" width="220" height="220"></canvas>
+            <!-- Backward-compatible hidden canvas -->
+            <canvas id="attitudeCanvas" class="hide" width="220" height="220"></canvas>
           </div>
 
           <!-- 4 Channel Telemetry Metric Grid -->
@@ -113,18 +134,65 @@
             </div>
             <div class="telem-box">
               <span class="telem-label">PITCH</span>
-              <span id="dispPitchDeg" class="telem-val">0°</span>
+              <span id="dispPitchDeg" class="telem-val">0.0°</span>
               <span id="dispPitchRaw" class="telem-sub">RAW: 128</span>
             </div>
             <div class="telem-box">
               <span class="telem-label">ROLL</span>
-              <span id="dispRollDeg" class="telem-val">0°</span>
+              <span id="dispRollDeg" class="telem-val">0.0°</span>
               <span id="dispRollRaw" class="telem-sub">RAW: 128</span>
             </div>
             <div class="telem-box">
               <span class="telem-label">YAW</span>
-              <span id="dispYawDeg" class="telem-val">0°</span>
-              <span id="dispYawRaw" class="telem-sub">RAW: 128</span>
+              <span id="dispYawDeg" class="telem-val">0.0°</span>
+              <span id="dispYawRaw" class="telem-sub">HEAD: 0°</span>
+            </div>
+          </div>
+
+          <!-- 3-Axis Accelerometer (ax, ay, az in g) & Gyroscope (gx, gy, gz in deg/s) -->
+          <div class="cockpit-coords-row">
+            <div class="coord-pill pill-blue" title="Master Accelerometer ax in g">
+              <span class="coord-lbl">ACCEL ax</span>
+              <span id="masterAx" class="coord-val">0.00 g</span>
+            </div>
+            <div class="coord-pill pill-amber" title="Master Accelerometer ay in g">
+              <span class="coord-lbl">ACCEL ay</span>
+              <span id="masterAy" class="coord-val">0.00 g</span>
+            </div>
+            <div class="coord-pill pill-green" title="Master Accelerometer az in g">
+              <span class="coord-lbl">ACCEL az</span>
+              <span id="masterAz" class="coord-val">1.00 g</span>
+            </div>
+          </div>
+
+          <div class="cockpit-coords-row">
+            <div class="coord-pill pill-cyan" title="Master Gyroscope gx in deg/s">
+              <span class="coord-lbl">GYRO gx</span>
+              <span id="masterGx" class="coord-val">0.0 °/s</span>
+            </div>
+            <div class="coord-pill pill-purple" title="Master Gyroscope gy in deg/s">
+              <span class="coord-lbl">GYRO gy</span>
+              <span id="masterGy" class="coord-val">0.0 °/s</span>
+            </div>
+            <div class="coord-pill pill-green" title="Master Gyroscope gz in deg/s">
+              <span class="coord-lbl">GYRO gz</span>
+              <span id="masterGz" class="coord-val">0.0 °/s</span>
+            </div>
+          </div>
+
+          <!-- Linear Velocities & Temperature -->
+          <div class="cockpit-imu-subgrid">
+            <div class="c-imu-stat" title="Master Estimated Linear Velocity X (m/s)">
+              <span class="c-lbl">VELOCITY vx</span>
+              <span id="masterVx" class="c-val text-cyan">0.00 m/s</span>
+            </div>
+            <div class="c-imu-stat" title="Master Estimated Linear Velocity Y (m/s)">
+              <span class="c-lbl">VELOCITY vy</span>
+              <span id="masterVy" class="c-val text-green">0.00 m/s</span>
+            </div>
+            <div class="c-imu-stat" title="Master Node Die/Ambient Temperature">
+              <span class="c-lbl">TEMP</span>
+              <span id="masterTemp" class="c-val text-amber">-- °C</span>
             </div>
           </div>
         </div>
@@ -157,11 +225,16 @@
             </button>
           </div>
 
-          <!-- Secondary Calibrate / Handshake Row -->
+          <!-- Secondary Calibrate / Status Query / Handshake Row -->
           <div class="command-secondary-grid">
-            <button id="btnCalibrate" class="cmd-sub-btn" title="Recalibrate Gyro Sensors [C]">
+            <button id="btnCalibrate" class="cmd-sub-btn" title="Recalibrate Gyro Sensors [G]">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>Calibrate [C]</span>
+              <span>Calibrate [G]</span>
+            </button>
+
+            <button id="btnStatusQuery" class="cmd-sub-btn" title="Query ESP32 Status [P]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>Status [P]</span>
             </button>
 
             <button id="btnHandshake" class="cmd-sub-btn" title="Send Handshake Activation Packet [H]">
@@ -238,7 +311,97 @@
 
       <!-- ==================== COLUMN 2 (CENTER) ==================== -->
       <div class="col-center">
-        
+
+        <!-- SWARM COORDINATION & RELATIVE KINEMATICS WIDGET -->
+        <div class="aero-card swarm-coordination-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <svg class="title-icon text-cyan" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <h3>SWARM COORDINATION &amp; RELATIVE KINEMATICS</h3>
+            </div>
+            <div class="swarm-header-actions">
+              <!-- Visual Swarm Sync Toggle Button: sends 'M' -->
+              <button id="btnToggleSwarmSync" class="btn-swarm-sync" title="Toggle Master-to-Slave Command Mirroring [Key: M]">
+                <span class="sync-dot"></span>
+                <span id="swarmSyncBtnLabel">SWARM SYNC: DISABLED [M]</span>
+              </button>
+              <span id="swarmPeerPill" class="card-tag">ESP-NOW LINK: OFFLINE</span>
+            </div>
+          </div>
+
+          <!-- Swarm Attitude Deltas Grid -->
+          <div class="swarm-metrics-row">
+            <div class="swarm-metric-box" title="Live Relative Pitch Difference (ΔPitch = Pitch1 - Pitch2)">
+              <div class="swarm-box-head">
+                <span class="swarm-metric-label">&Delta;PITCH (TILT)</span>
+                <span id="swarmDeltaPitch" class="swarm-metric-val text-cyan">0.00°</span>
+              </div>
+              <div class="swarm-meter-track"><div id="swarmMeterPitch" class="swarm-meter-bar" style="width: 50%;"></div></div>
+            </div>
+            <div class="swarm-metric-box" title="Live Relative Roll Difference (ΔRoll = Roll1 - Roll2)">
+              <div class="swarm-box-head">
+                <span class="swarm-metric-label">&Delta;ROLL (BANK)</span>
+                <span id="swarmDeltaRoll" class="swarm-metric-val text-green">0.00°</span>
+              </div>
+              <div class="swarm-meter-track"><div id="swarmMeterRoll" class="swarm-meter-bar" style="width: 50%;"></div></div>
+            </div>
+            <div class="swarm-metric-box" title="Live Relative Heading Difference (ΔYaw = Yaw1 - Yaw2)">
+              <div class="swarm-box-head">
+                <span class="swarm-metric-label">&Delta;YAW (HEADING)</span>
+                <span id="swarmDeltaYaw" class="swarm-metric-val text-amber">0.00°</span>
+              </div>
+              <div class="swarm-meter-track"><div id="swarmMeterYaw" class="swarm-meter-bar" style="width: 50%;"></div></div>
+            </div>
+          </div>
+
+          <!-- Estimated Linear Velocities (vx, vy in m/s using leaky integration v = v*0.95 + a*9.81*dt, deadband 0.04g) -->
+          <div class="swarm-velocities-row">
+            <div class="swarm-vel-col">
+              <span class="vel-node-tag text-cyan">NODE 1 (MASTER) VELOCITY</span>
+              <div class="vel-values-group">
+                <span>vx: <b id="swarmVxMaster" class="text-cyan">0.00</b> m/s</span>
+                <span>vy: <b id="swarmVyMaster" class="text-cyan">0.00</b> m/s</span>
+              </div>
+            </div>
+            <div class="swarm-vel-divider"></div>
+            <div class="swarm-vel-col">
+              <span class="vel-node-tag text-purple">NODE 2 (SLAVE) VELOCITY</span>
+              <div class="vel-values-group">
+                <span>vx: <b id="swarmVxSlave" class="text-purple">0.00</b> m/s</span>
+                <span>vy: <b id="swarmVySlave" class="text-purple">0.00</b> m/s</span>
+              </div>
+            </div>
+            <div class="swarm-vel-divider"></div>
+            <div class="swarm-vel-col">
+              <span class="vel-node-tag text-emerald">RELATIVE DRIFT (&Delta;v)</span>
+              <div class="vel-values-group">
+                <span>&Delta;vx: <b id="swarmDeltaVx" class="text-emerald">0.00</b> m/s</span>
+                <span>&Delta;vy: <b id="swarmDeltaVy" class="text-emerald">0.00</b> m/s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Swarm Flight Control Action Bar -->
+          <div class="swarm-action-bar">
+            <button id="btnSwarmTakeoff" class="btn-swarm-cmd cmd-takeoff" title="Unified Swarm Auto-Takeoff [T]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 1 16.5 2.5L13 6 4.8 4.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+              <span>SWARM TAKEOFF [T]</span>
+            </button>
+            <button id="btnSwarmLand" class="btn-swarm-cmd cmd-land" title="Unified Swarm Auto-Landing [L]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+              <span>SWARM LAND [L]</span>
+            </button>
+            <button id="btnSwarmCalibrate" class="btn-swarm-cmd cmd-calib" title="Unified Swarm Gyro Calibration &amp; LED Lock [G]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>CALIBRATE [G]</span>
+            </button>
+            <button id="btnSwarmEmergency" class="btn-swarm-cmd cmd-kill" title="Unified Emergency Cut Power To Both Drones [SPACE / S]">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>EMERGENCY STOP [S]</span>
+            </button>
+          </div>
+        </div>
+
         <!-- CARD 1: LIVE FPV FEED -->
         <div class="aero-card video-card">
           <div class="card-header">
@@ -354,24 +517,121 @@
       <!-- ==================== COLUMN 3 (RIGHT) ==================== -->
       <div class="col-right">
         
-        <!-- CARD: BLUETOOTH SERIAL STREAM -->
+        <!-- CARD 1: SLAVE DRONE (NODE 2) SWARM TELEMETRY -->
+        <div class="aero-card attitude-card slave-telemetry-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <svg class="title-icon text-purple" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <h3>SLAVE DRONE (NODE 2)</h3>
+            </div>
+            <span id="slaveSourceBadge" class="card-tag">AWAITING SLAVE STREAM</span>
+          </div>
+
+          <!-- Artificial Horizon Sphere -->
+          <div class="horizon-sphere-wrapper">
+            <canvas id="attitudeCanvasSlave" class="attitude-canvas" width="220" height="220"></canvas>
+          </div>
+
+          <!-- 4 Channel Telemetry Metric Grid -->
+          <div class="telemetry-4grid">
+            <div class="telem-box">
+              <span class="telem-label">PITCH</span>
+              <span id="dispPitchDegSlave" class="telem-val">0.0°</span>
+              <span id="dispDpitchSlave" class="telem-sub text-cyan">&Delta;P: 0.00°</span>
+            </div>
+            <div class="telem-box">
+              <span class="telem-label">ROLL</span>
+              <span id="dispRollDegSlave" class="telem-val">0.0°</span>
+              <span id="dispDrollSlave" class="telem-sub text-green">&Delta;R: 0.00°</span>
+            </div>
+            <div class="telem-box">
+              <span class="telem-label">YAW</span>
+              <span id="dispYawDegSlave" class="telem-val">0.0°</span>
+              <span id="dispYawRawSlave" class="telem-sub">HEAD: 0°</span>
+            </div>
+            <div class="telem-box">
+              <span class="telem-label">TEMP</span>
+              <span id="dispTempSlave" class="telem-val text-amber">-- °C</span>
+              <span id="slaveLinkStatusSub" class="telem-sub">LINK: OFFLINE</span>
+            </div>
+          </div>
+
+          <!-- 3-Axis Accelerometer (ax, ay, az in g) & Gyroscope (gx, gy, gz in deg/s) -->
+          <div class="cockpit-coords-row">
+            <div class="coord-pill pill-blue" title="Slave Accelerometer ax in g">
+              <span class="coord-lbl">ACCEL ax</span>
+              <span id="slaveAx" class="coord-val">0.00 g</span>
+            </div>
+            <div class="coord-pill pill-amber" title="Slave Accelerometer ay in g">
+              <span class="coord-lbl">ACCEL ay</span>
+              <span id="slaveAy" class="coord-val">0.00 g</span>
+            </div>
+            <div class="coord-pill pill-green" title="Slave Accelerometer az in g">
+              <span class="coord-lbl">ACCEL az</span>
+              <span id="slaveAz" class="coord-val">1.00 g</span>
+            </div>
+          </div>
+
+          <div class="cockpit-coords-row">
+            <div class="coord-pill pill-cyan" title="Slave Gyroscope gx in deg/s">
+              <span class="coord-lbl">GYRO gx</span>
+              <span id="slaveGx" class="coord-val">0.0 °/s</span>
+            </div>
+            <div class="coord-pill pill-purple" title="Slave Gyroscope gy in deg/s">
+              <span class="coord-lbl">GYRO gy</span>
+              <span id="slaveGy" class="coord-val">0.0 °/s</span>
+            </div>
+            <div class="coord-pill pill-green" title="Slave Gyroscope gz in deg/s">
+              <span class="coord-lbl">GYRO gz</span>
+              <span id="slaveGz" class="coord-val">0.0 °/s</span>
+            </div>
+          </div>
+
+          <!-- Linear Velocities & Peer Online Status -->
+          <div class="cockpit-imu-subgrid">
+            <div class="c-imu-stat" title="Slave Estimated Linear Velocity X (m/s)">
+              <span class="c-lbl">VELOCITY vx</span>
+              <span id="dispSlaveVx" class="c-val text-cyan">0.00 m/s</span>
+            </div>
+            <div class="c-imu-stat" title="Slave Estimated Linear Velocity Y (m/s)">
+              <span class="c-lbl">VELOCITY vy</span>
+              <span id="dispSlaveVy" class="c-val text-green">0.00 m/s</span>
+            </div>
+            <div class="c-imu-stat" title="Peer Mesh Status">
+              <span class="c-lbl">PEER LINK</span>
+              <span id="dispSlavePeerOnline" class="c-val text-red">OFFLINE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2: DUAL SERIAL & BLUETOOTH STREAM -->
         <div class="aero-card terminal-card">
           <div class="card-header">
             <div class="card-title-wrap text-cyan">
               <span class="prompt-symbol">&gt;_</span>
-              <h3>BLUETOOTH SERIAL STREAM</h3>
+              <h3>DUAL SERIAL &amp; BT STREAM</h3>
             </div>
-            <button id="btnClearTerminal" class="btn-slate btn-xs">Clear</button>
+            <div class="term-header-controls">
+              <button id="btnFilterTermAll" class="btn-xs btn-slate active" title="Show all log streams">ALL</button>
+              <button id="btnFilterTermMaster" class="btn-xs btn-slate" title="Filter Node 1 Master logs">MASTER</button>
+              <button id="btnFilterTermSlave" class="btn-xs btn-slate" title="Filter Node 2 Slave logs">SLAVE</button>
+              <button id="btnClearTerminal" class="btn-slate btn-xs">Clear</button>
+            </div>
           </div>
 
           <!-- Terminal Log Box -->
           <div id="serialTerminalBox" class="terminal-body">
-            <div class="term-line term-dim">Ready. Connect ESP32 to receive live telemetry...</div>
+            <div class="term-line term-dim">AERO-LINK Cockpit ready. Connect Master (Port 1) and/or Slave (Port 2) to start dual stream.</div>
           </div>
 
-          <!-- Terminal Send Input Bar -->
+          <!-- Terminal Send Input Bar with Target Dropdown -->
           <div class="terminal-footer">
-            <input type="text" id="termInput" class="term-input" placeholder="Send char or P,r,p,t,y,c...">
+            <select id="termTarget" class="term-target-select" title="Target Drone for Serial Transmission">
+              <option value="both" selected>Both (Swarm)</option>
+              <option value="master">Port 1 (Master)</option>
+              <option value="slave">Port 2 (Slave)</option>
+            </select>
+            <input type="text" id="termInput" class="term-input" placeholder="Send char (T, L, S, G, M) or cmd...">
             <button id="btnTermSend" class="btn-slate btn-send">Send</button>
           </div>
         </div>
@@ -939,10 +1199,10 @@ LAND"></textarea>
 
   </div>
 
-  <script src="js/hud.js?v=2.2"></script>
-  <script src="js/joystick.js?v=2.2"></script>
-  <script src="js/imu_logger.js?v=2.2"></script>
-  <script src="js/mission_runner.js?v=2.2"></script>
-  <script src="js/app.js?v=2.2"></script>
+  <script src="js/hud.js?v=2.3"></script>
+  <script src="js/joystick.js?v=2.3"></script>
+  <script src="js/imu_logger.js?v=2.3"></script>
+  <script src="js/mission_runner.js?v=2.3"></script>
+  <script src="js/app.js?v=2.3"></script>
 </body>
 </html>

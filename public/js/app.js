@@ -51,21 +51,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ----------------- DOM ELEMENTS ----------------- //
   // Header Badges & Actions
-  const btnBtStatusPill = document.getElementById('btnBtStatusPill');
-  const btStatusText = document.getElementById('btStatusText');
+  const btnMasterStatusPill = document.getElementById('btnMasterStatusPill');
+  const masterStatusText = document.getElementById('masterStatusText');
+  const btnSlaveStatusPill = document.getElementById('btnSlaveStatusPill');
+  const slaveStatusText = document.getElementById('slaveStatusText');
+  const espNowLinkBadge = document.getElementById('espNowLinkBadge');
+  const espNowLinkText = document.getElementById('espNowLinkText');
+  const swarmSyncBadge = document.getElementById('swarmSyncBadge');
+  const swarmSyncBadgeText = document.getElementById('swarmSyncBadgeText');
   const droneUdpPill = document.getElementById('droneUdpPill');
   const droneUdpText = document.getElementById('droneUdpText');
   const heartbeatText = document.getElementById('heartbeatText');
   const btnEsp32Setup = document.getElementById('btnEsp32Setup');
+  const btnConnectMaster = document.getElementById('btnConnectMaster');
+  const btnConnectMasterText = document.getElementById('btnConnectMasterText');
+  const btnConnectSlave = document.getElementById('btnConnectSlave');
+  const btnConnectSlaveText = document.getElementById('btnConnectSlaveText');
   const btnConnectBt = document.getElementById('btnConnectBt');
+  const btnBtStatusPill = document.getElementById('btnBtStatusPill');
+  const btStatusText = document.getElementById('btStatusText');
   const btnExportExcelHeader = document.getElementById('btnExportExcelHeader');
   const btnZeroCoordsHeader = document.getElementById('btnZeroCoordsHeader');
   const btnImuStudio = document.getElementById('btnImuStudio');
   const btnMissions = document.getElementById('btnMissions');
   const btnGuide = document.getElementById('btnGuide');
 
-  // Attitude & Telemetry Elements
-  const attitudeCanvas = document.getElementById('attitudeCanvas');
+  // Master Drone (Node 1) Attitude & Telemetry Elements
+  const attitudeCanvasMaster = document.getElementById('attitudeCanvasMaster');
+  const attitudeCanvas = document.getElementById('attitudeCanvas'); // legacy fallback
   const armedStatusBadge = document.getElementById('armedStatusBadge');
   const dispThrottlePct = document.getElementById('dispThrottlePct');
   const dispThrottleRaw = document.getElementById('dispThrottleRaw');
@@ -75,11 +88,63 @@ document.addEventListener('DOMContentLoaded', () => {
   const dispRollRaw = document.getElementById('dispRollRaw');
   const dispYawDeg = document.getElementById('dispYawDeg');
   const dispYawRaw = document.getElementById('dispYawRaw');
+  const masterAx = document.getElementById('masterAx');
+  const masterAy = document.getElementById('masterAy');
+  const masterAz = document.getElementById('masterAz');
+  const masterGx = document.getElementById('masterGx');
+  const masterGy = document.getElementById('masterGy');
+  const masterGz = document.getElementById('masterGz');
+  const masterVx = document.getElementById('masterVx');
+  const masterVy = document.getElementById('masterVy');
+  const masterTemp = document.getElementById('masterTemp');
+
+  // Swarm Coordination & Relative Kinematics Elements (Center)
+  const btnToggleSwarmSync = document.getElementById('btnToggleSwarmSync');
+  const swarmSyncBtnLabel = document.getElementById('swarmSyncBtnLabel');
+  const swarmPeerPill = document.getElementById('swarmPeerPill');
+  const swarmDeltaPitch = document.getElementById('swarmDeltaPitch');
+  const swarmMeterPitch = document.getElementById('swarmMeterPitch');
+  const swarmDeltaRoll = document.getElementById('swarmDeltaRoll');
+  const swarmMeterRoll = document.getElementById('swarmMeterRoll');
+  const swarmDeltaYaw = document.getElementById('swarmDeltaYaw');
+  const swarmMeterYaw = document.getElementById('swarmMeterYaw');
+  const swarmVxMaster = document.getElementById('swarmVxMaster');
+  const swarmVyMaster = document.getElementById('swarmVyMaster');
+  const swarmVxSlave = document.getElementById('swarmVxSlave');
+  const swarmVySlave = document.getElementById('swarmVySlave');
+  const swarmDeltaVx = document.getElementById('swarmDeltaVx');
+  const swarmDeltaVy = document.getElementById('swarmDeltaVy');
+  const btnSwarmTakeoff = document.getElementById('btnSwarmTakeoff');
+  const btnSwarmLand = document.getElementById('btnSwarmLand');
+  const btnSwarmCalibrate = document.getElementById('btnSwarmCalibrate');
+  const btnSwarmEmergency = document.getElementById('btnSwarmEmergency');
+
+  // Slave Drone (Node 2) Attitude & Telemetry Elements (Right)
+  const slaveSourceBadge = document.getElementById('slaveSourceBadge');
+  const attitudeCanvasSlave = document.getElementById('attitudeCanvasSlave');
+  const dispPitchDegSlave = document.getElementById('dispPitchDegSlave');
+  const dispDpitchSlave = document.getElementById('dispDpitchSlave');
+  const dispRollDegSlave = document.getElementById('dispRollDegSlave');
+  const dispDrollSlave = document.getElementById('dispDrollSlave');
+  const dispYawDegSlave = document.getElementById('dispYawDegSlave');
+  const dispYawRawSlave = document.getElementById('dispYawRawSlave');
+  const dispTempSlave = document.getElementById('dispTempSlave');
+  const slaveLinkStatusSub = document.getElementById('slaveLinkStatusSub');
+  const slaveAx = document.getElementById('slaveAx');
+  const slaveAy = document.getElementById('slaveAy');
+  const slaveAz = document.getElementById('slaveAz');
+  const slaveGx = document.getElementById('slaveGx');
+  const slaveGy = document.getElementById('slaveGy');
+  const slaveGz = document.getElementById('slaveGz');
+  const dispSlaveVx = document.getElementById('dispSlaveVx');
+  const dispSlaveVy = document.getElementById('dispSlaveVy');
+  const dispSlavePeerOnline = document.getElementById('dispSlavePeerOnline');
 
   // Flight Commands
   const btnTakeoff = document.getElementById('btnTakeoff');
   const btnLand = document.getElementById('btnLand');
   const btnCalibrate = document.getElementById('btnCalibrate');
+  const btnStatusQuery = document.getElementById('btnStatusQuery');
   const btnHandshake = document.getElementById('btnHandshake');
   const btnEmergency = document.getElementById('btnEmergency');
 
@@ -97,11 +162,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudPitchRollTag = document.getElementById('hudPitchRollTag');
   const hudThrTag = document.getElementById('hudThrTag');
 
-  // Bluetooth Serial Terminal
+  // Dual Serial & Bluetooth Stream Terminal
   const serialTerminalBox = document.getElementById('serialTerminalBox');
+  const termTarget = document.getElementById('termTarget');
   const termInput = document.getElementById('termInput');
   const btnTermSend = document.getElementById('btnTermSend');
   const btnClearTerminal = document.getElementById('btnClearTerminal');
+  const btnFilterTermAll = document.getElementById('btnFilterTermAll');
+  const btnFilterTermMaster = document.getElementById('btnFilterTermMaster');
+  const btnFilterTermSlave = document.getElementById('btnFilterTermSlave');
 
   // Modals
   const connectionModal = document.getElementById('connectionModal');
@@ -137,36 +206,98 @@ document.addEventListener('DOMContentLoaded', () => {
   const guideModal = document.getElementById('guideModal');
   const btnCloseGuide = document.getElementById('btnCloseGuide');
 
-  // Web Serial Port for ESP32 Bluetooth
+  // ----------------- DUAL DRONE TELEMETRY & SWARM STATE ----------------- //
+  const masterDrone = {
+    nodeId: 1,
+    pitch: 0.0,
+    roll: 0.0,
+    yaw: 0.0,
+    ax: 0.0,
+    ay: 0.0,
+    az: 1.0,
+    gx: 0.0,
+    gy: 0.0,
+    gz: 0.0,
+    temp: null,
+    vx: 0.0,
+    vy: 0.0,
+    lastTime: performance.now(),
+    peerOnline: 0,
+    lastSeen: 0
+  };
+
+  const slaveDrone = {
+    nodeId: 2,
+    pitch: 0.0,
+    roll: 0.0,
+    yaw: 0.0,
+    ax: 0.0,
+    ay: 0.0,
+    az: 1.0,
+    gx: 0.0,
+    gy: 0.0,
+    gz: 0.0,
+    temp: null,
+    vx: 0.0,
+    vy: 0.0,
+    dPitch: 0.0,
+    dRoll: 0.0,
+    source: 'none', // 'direct' | 'mesh'
+    peerOnline: 0,
+    lastTime: performance.now(),
+    lastSeen: 0
+  };
+
+  let swarmSyncEnabled = false;
+
+  // ----------------- DUAL SERIAL CONNECTION MANAGERS ----------------- //
+  const connMaster = {
+    role: 'master',
+    nodeId: 1,
+    port: null,
+    writer: null,
+    reader: null,
+    connected: false,
+    isConnecting: false,
+    isSending: false,
+    lastSendErrorLogged: 0,
+    rxBuffer: new Uint8Array(0),
+    droneReady: false
+  };
+
+  const connSlave = {
+    role: 'slave',
+    nodeId: 2,
+    port: null,
+    writer: null,
+    reader: null,
+    connected: false,
+    isConnecting: false,
+    isSending: false,
+    lastSendErrorLogged: 0,
+    rxBuffer: new Uint8Array(0),
+    droneReady: false
+  };
+
+  // Aliases for backward compatibility
   let esp32Port = null;
   let esp32Writer = null;
   let serialReader = null;
   let isEsp32Connected = false;
+  let esp32DroneReady = false;
+
   let telemetryWs = null;
   let videoWs = null;
   let latestFrameBitmap = null;
   let fallbackImg = new Image();
   let currentBlobUrl = null;
   let lastVideoPacketTime = Date.now();
-  let esp32DroneReady = false;
-
-  function setEsp32ConnectionUi(connected, detail = '') {
-    state.btConnected = connected;
-    if (btnBtStatusPill) btnBtStatusPill.className = `pill-badge ${connected ? 'pill-green' : 'pill-red'}`;
-    if (btStatusText) btStatusText.textContent = connected ? 'ESP32 CONNECTED' : 'BT DISCONNECTED';
-    if (btnConnectBt) {
-      btnConnectBt.innerHTML = connected
-        ? '<span>DISCONNECT ESP32</span>'
-        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg><span>CONNECT ESP32 (USB / BT)</span>';
-    }
-    updateBtUIModal(connected, detail || (connected ? 'ESP32 connected — status check pending' : 'Disconnected'));
-    if (!connected) esp32DroneReady = false;
-  }
 
   function updateBridgeControlAvailability() {
-    const controls = [btnTakeoff, btnLand, btnEmergency, btnCalibrate, btnHandshake, btnBtTakeoff, btnBtLand, btnBtStop];
+    const controls = [btnTakeoff, btnLand, btnEmergency, btnCalibrate, btnStatusQuery, btnHandshake, btnBtTakeoff, btnBtLand, btnBtStop, btnBtPing];
     const isBluetoothMode = state.connectionMode === 'bluetooth';
-    const enabled = !isBluetoothMode || (isEsp32Connected && esp32DroneReady);
+    const hasActiveSerial = connMaster.connected || connSlave.connected;
+    const enabled = !isBluetoothMode || (hasActiveSerial && (esp32DroneReady || connMaster.droneReady));
     controls.forEach(button => {
       if (!button) return;
       button.disabled = !enabled;
@@ -174,22 +305,134 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ----------------- TERMINAL LOGGING ----------------- //
-  function logTerminal(msg, type = 'normal') {
+  function updateBtUIModal(connected, text) {
+    if (esp32BtDot) esp32BtDot.className = 'v-bt-dot ' + (connected ? 'connected' : 'error');
+    if (esp32BtStatusText) esp32BtStatusText.textContent = text;
+    if (esp32QuickTest) {
+      if (connected) esp32QuickTest.classList.remove('hide');
+      else esp32QuickTest.classList.add('hide');
+    }
+  }
+
+  function updateConnectionUi(conn) {
+    const isM = conn.role === 'master';
+    if (isM) {
+      state.btConnected = conn.connected;
+      isEsp32Connected = conn.connected;
+      esp32Port = conn.port;
+      esp32Writer = conn.writer;
+
+      if (btnConnectMasterText) btnConnectMasterText.textContent = conn.connected ? 'Disconnect Master' : 'Connect Master (ESP32_Drone)';
+      if (btnConnectMaster) btnConnectMaster.className = conn.connected ? 'btn-red-glow' : 'btn-cyan-glow';
+      if (btnMasterStatusPill) btnMasterStatusPill.className = `pill-badge ${conn.connected ? 'pill-green' : 'pill-red'}`;
+      if (masterStatusText) masterStatusText.textContent = conn.connected ? 'MASTER: CONNECTED' : 'MASTER: DISCONNECTED';
+
+      // Sync legacy modal / header button
+      if (btnBtStatusPill) btnBtStatusPill.className = `pill-badge ${conn.connected ? 'pill-green' : 'pill-red'}`;
+      if (btStatusText) btStatusText.textContent = conn.connected ? 'MASTER CONNECTED' : 'BT DISCONNECTED';
+      if (btnConnectBt) btnConnectBt.innerHTML = conn.connected ? '<span>DISCONNECT MASTER</span>' : '<span>CONNECT MASTER</span>';
+      updateBtUIModal(conn.connected, conn.connected ? 'Master ESP32 connected (115200 Baud)' : 'Disconnected');
+    } else {
+      if (btnConnectSlaveText) btnConnectSlaveText.textContent = conn.connected ? 'Disconnect Slave' : 'Connect Slave (ESP32_Drone_Slave)';
+      if (btnConnectSlave) btnConnectSlave.className = conn.connected ? 'btn-red-glow' : 'btn-purple-glow';
+      if (btnSlaveStatusPill) btnSlaveStatusPill.className = `pill-badge ${conn.connected ? 'pill-purple' : 'pill-red'}`;
+      if (slaveStatusText) slaveStatusText.textContent = conn.connected ? 'SLAVE: CONNECTED' : 'SLAVE: DISCONNECTED';
+    }
+
+    if (!conn.connected && isM) esp32DroneReady = false;
+    updateBridgeControlAvailability();
+    updateSlaveUI();
+  }
+
+  // ----------------- ESP-NOW & SWARM SYNC STATUS ----------------- //
+  function setEspNowPeerOnline(status) {
+    const isOnline = (status === 1 || status === true || status === '1' || status === 'ONLINE');
+    masterDrone.peerOnline = isOnline ? 1 : 0;
+    slaveDrone.peerOnline = isOnline ? 1 : 0;
+
+    if (espNowLinkBadge) {
+      espNowLinkBadge.className = `pill-badge ${isOnline ? 'pill-neon-green' : 'pill-red'}`;
+    }
+    if (espNowLinkText) {
+      espNowLinkText.textContent = isOnline ? 'ESP-NOW LINK: ONLINE' : 'ESP-NOW LINK: OFFLINE';
+    }
+    if (swarmPeerPill) {
+      swarmPeerPill.className = `card-tag ${isOnline ? 'tag-neon-green' : 'tag-red'}`;
+      swarmPeerPill.textContent = isOnline ? 'ESP-NOW LINK: ONLINE' : 'ESP-NOW LINK: OFFLINE';
+    }
+    if (dispSlavePeerOnline) {
+      dispSlavePeerOnline.textContent = isOnline ? 'ONLINE' : 'OFFLINE';
+      dispSlavePeerOnline.className = `c-val ${isOnline ? 'text-emerald' : 'text-red'}`;
+    }
+    if (slaveLinkStatusSub) {
+      slaveLinkStatusSub.textContent = isOnline ? 'LINK: ONLINE' : 'LINK: OFFLINE';
+    }
+  }
+
+  function setSwarmSyncState(enabled) {
+    swarmSyncEnabled = !!enabled;
+    if (swarmSyncBadge) {
+      swarmSyncBadge.className = `pill-badge ${swarmSyncEnabled ? 'pill-green' : 'pill-darkblue'}`;
+    }
+    if (swarmSyncBadgeText) {
+      swarmSyncBadgeText.textContent = swarmSyncEnabled ? 'SWARM SYNC: ACTIVE' : 'SWARM SYNC: OFF';
+    }
+    if (btnToggleSwarmSync) {
+      if (swarmSyncEnabled) btnToggleSwarmSync.classList.add('active');
+      else btnToggleSwarmSync.classList.remove('active');
+    }
+    if (swarmSyncBtnLabel) {
+      swarmSyncBtnLabel.textContent = swarmSyncEnabled ? 'SWARM SYNC: ENABLED [M]' : 'SWARM SYNC: DISABLED [M]';
+    }
+  }
+
+  // ----------------- TERMINAL LOGGING WITH FILTERING ----------------- //
+  let termFilter = 'ALL'; // 'ALL', 'MASTER', 'SLAVE'
+
+  function logTerminal(msg, type = 'normal', source = 'all') {
     if (!serialTerminalBox) return;
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}.${String(now.getMilliseconds()).padStart(3, '0')}`;
     const line = document.createElement('div');
     line.className = `term-line ${type ? 'term-' + type : ''}`;
-    line.textContent = `[${timeStr}] ${msg}`;
+    const src = (source || 'all').toLowerCase();
+    line.dataset.source = src;
+    if (termFilter !== 'ALL' && src !== 'all' && src !== termFilter.toLowerCase()) {
+      line.classList.add('hide');
+    }
+    line.textContent = `[${timeStr}] ${src !== 'all' ? `[${src.toUpperCase()}] ` : ''}${msg}`;
     serialTerminalBox.appendChild(line);
 
-    // Limit buffer lines
-    while (serialTerminalBox.childNodes.length > 200) {
+    while (serialTerminalBox.childNodes.length > 300) {
       serialTerminalBox.removeChild(serialTerminalBox.firstChild);
     }
     serialTerminalBox.scrollTop = serialTerminalBox.scrollHeight;
   }
+
+  function setTermFilter(filter) {
+    termFilter = filter;
+    [btnFilterTermAll, btnFilterTermMaster, btnFilterTermSlave].forEach(btn => {
+      if (btn) btn.classList.remove('active');
+    });
+    if (filter === 'ALL' && btnFilterTermAll) btnFilterTermAll.classList.add('active');
+    if (filter === 'MASTER' && btnFilterTermMaster) btnFilterTermMaster.classList.add('active');
+    if (filter === 'SLAVE' && btnFilterTermSlave) btnFilterTermSlave.classList.add('active');
+
+    const lines = serialTerminalBox.querySelectorAll('.term-line');
+    lines.forEach(l => {
+      const src = l.dataset.source || 'all';
+      if (filter === 'ALL' || src === 'all' || src === filter.toLowerCase()) {
+        l.classList.remove('hide');
+      } else {
+        l.classList.add('hide');
+      }
+    });
+    serialTerminalBox.scrollTop = serialTerminalBox.scrollHeight;
+  }
+
+  if (btnFilterTermAll) btnFilterTermAll.addEventListener('click', () => setTermFilter('ALL'));
+  if (btnFilterTermMaster) btnFilterTermMaster.addEventListener('click', () => setTermFilter('MASTER'));
+  if (btnFilterTermSlave) btnFilterTermSlave.addEventListener('click', () => setTermFilter('SLAVE'));
 
   if (btnClearTerminal) {
     btnClearTerminal.addEventListener('click', () => {
@@ -197,241 +440,429 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  let isConnectingSerial = false;
+  // ----------------- LEAKY VELOCITY INTEGRATION (0.04g DEADBAND) ----------------- //
+  function updateVelocityIntegration(drone, ax, ay) {
+    const now = performance.now();
+    let dt = (now - (drone.lastTime || now)) / 1000.0;
+    drone.lastTime = now;
+    if (dt <= 0 || dt > 0.25) dt = 0.04;
 
-  async function disconnectEsp32() {
-    try {
-      isEsp32Connected = false;
-      if (serialReader) {
-        try { await serialReader.cancel(); } catch (e) {}
-        try { serialReader.releaseLock(); } catch (e) {}
-        serialReader = null;
+    // Deadband 0.04g: if |a| < 0.04g, acceleration is stationary noise (0.0g)
+    const deadband = 0.04;
+    const axEff = Math.abs(ax) < deadband ? 0.0 : ax;
+    const ayEff = Math.abs(ay) < deadband ? 0.0 : ay;
+
+    // Leaky integration: v = v * 0.95 + a * 9.81 * dt
+    drone.vx = (drone.vx * 0.95) + (axEff * 9.81 * dt);
+    drone.vy = (drone.vy * 0.95) + (ayEff * 9.81 * dt);
+
+    // Resting at 0.00 m/s when stationary
+    if (axEff === 0.0 && Math.abs(drone.vx) < 0.008) drone.vx = 0.0;
+    if (ayEff === 0.0 && Math.abs(drone.vy) < 0.008) drone.vy = 0.0;
+  }
+
+  // ----------------- SENSORS & RELATIVE KINEMATICS UI UPDATE ----------------- //
+  function updateMasterUI() {
+    if (masterAx) masterAx.textContent = `${masterDrone.ax.toFixed(2)} g`;
+    if (masterAy) masterAy.textContent = `${masterDrone.ay.toFixed(2)} g`;
+    if (masterAz) masterAz.textContent = `${masterDrone.az.toFixed(2)} g`;
+    if (masterGx) masterGx.textContent = `${masterDrone.gx.toFixed(1)} °/s`;
+    if (masterGy) masterGy.textContent = `${masterDrone.gy.toFixed(1)} °/s`;
+    if (masterGz) masterGz.textContent = `${masterDrone.gz.toFixed(1)} °/s`;
+    if (masterVx) masterVx.textContent = `${masterDrone.vx.toFixed(2)} m/s`;
+    if (masterVy) masterVy.textContent = `${masterDrone.vy.toFixed(2)} m/s`;
+    if (masterTemp) masterTemp.textContent = masterDrone.temp !== null ? `${masterDrone.temp.toFixed(1)} °C` : '-- °C';
+
+    if (dispPitchDeg) dispPitchDeg.textContent = `${masterDrone.pitch >= 0 ? '+' : ''}${masterDrone.pitch.toFixed(1)}°`;
+    if (dispRollDeg) dispRollDeg.textContent = `${masterDrone.roll >= 0 ? '+' : ''}${masterDrone.roll.toFixed(1)}°`;
+    if (dispYawDeg) dispYawDeg.textContent = `${masterDrone.yaw.toFixed(1)}°`;
+    if (dispYawRaw) dispYawRaw.textContent = `HEAD: ${Math.round(masterDrone.yaw)}°`;
+
+    if (attitudeCanvasMaster) DroneHUD.renderAttitudeSphere(attitudeCanvasMaster, masterDrone.roll, masterDrone.pitch);
+    if (attitudeCanvas) DroneHUD.renderAttitudeSphere(attitudeCanvas, masterDrone.roll, masterDrone.pitch);
+  }
+
+  function updateSlaveUI() {
+    if (slaveAx) slaveAx.textContent = `${slaveDrone.ax.toFixed(2)} g`;
+    if (slaveAy) slaveAy.textContent = `${slaveDrone.ay.toFixed(2)} g`;
+    if (slaveAz) slaveAz.textContent = `${slaveDrone.az.toFixed(2)} g`;
+    if (slaveGx) slaveGx.textContent = `${slaveDrone.gx.toFixed(1)} °/s`;
+    if (slaveGy) slaveGy.textContent = `${slaveDrone.gy.toFixed(1)} °/s`;
+    if (slaveGz) slaveGz.textContent = `${slaveDrone.gz.toFixed(1)} °/s`;
+    if (dispSlaveVx) dispSlaveVx.textContent = `${slaveDrone.vx.toFixed(2)} m/s`;
+    if (dispSlaveVy) dispSlaveVy.textContent = `${slaveDrone.vy.toFixed(2)} m/s`;
+    if (dispPitchDegSlave) dispPitchDegSlave.textContent = `${slaveDrone.pitch >= 0 ? '+' : ''}${slaveDrone.pitch.toFixed(1)}°`;
+    if (dispRollDegSlave) dispRollDegSlave.textContent = `${slaveDrone.roll >= 0 ? '+' : ''}${slaveDrone.roll.toFixed(1)}°`;
+    if (dispYawDegSlave) dispYawDegSlave.textContent = `${slaveDrone.yaw.toFixed(1)}°`;
+    if (dispYawRawSlave) dispYawRawSlave.textContent = `HEAD: ${Math.round(slaveDrone.yaw)}°`;
+    if (dispTempSlave) dispTempSlave.textContent = slaveDrone.temp !== null ? `${slaveDrone.temp.toFixed(1)} °C` : '-- °C';
+
+    const dP = (typeof slaveDrone.dPitch === 'number') ? slaveDrone.dPitch : (masterDrone.pitch - slaveDrone.pitch);
+    const dR = (typeof slaveDrone.dRoll === 'number') ? slaveDrone.dRoll : (masterDrone.roll - slaveDrone.roll);
+    if (dispDpitchSlave) dispDpitchSlave.textContent = `ΔP: ${dP >= 0 ? '+' : ''}${dP.toFixed(2)}°`;
+    if (dispDrollSlave) dispDrollSlave.textContent = `ΔR: ${dR >= 0 ? '+' : ''}${dR.toFixed(2)}°`;
+
+    if (attitudeCanvasSlave) DroneHUD.renderAttitudeSphere(attitudeCanvasSlave, slaveDrone.roll, slaveDrone.pitch);
+
+    if (slaveSourceBadge) {
+      if (connSlave.connected) {
+        slaveSourceBadge.textContent = 'DIRECT PORT 2';
+        slaveSourceBadge.className = 'card-tag tag-purple';
+      } else if (slaveDrone.source === 'mesh' || (slaveDrone.lastSeen > 0 && Date.now() - slaveDrone.lastSeen < 4000)) {
+        slaveSourceBadge.textContent = 'ESP-NOW MESH RELAY';
+        slaveSourceBadge.className = 'card-tag tag-neon-green';
+      } else {
+        slaveSourceBadge.textContent = 'AWAITING SLAVE STREAM';
+        slaveSourceBadge.className = 'card-tag';
       }
-      if (esp32Writer) {
-        try { await esp32Writer.close(); } catch (e) {}
-        esp32Writer = null;
-      }
-      if (esp32Port) {
-        try { await esp32Port.close(); } catch (e) {}
-        esp32Port = null;
-      }
-      setEsp32ConnectionUi(false);
-      updateBridgeControlAvailability();
-      logTerminal('ESP32 Disconnected.', 'dim');
-    } catch (e) {
-      logTerminal(`Disconnect note: ${e.message}`, 'dim');
     }
   }
 
-  // ----------------- ESP32 BLUETOOTH / USB SERIAL BRIDGE ----------------- //
-  async function connectEsp32Bluetooth() {
+  function updateRelativeKinematicsUI() {
+    // Relative drift (dPitch, dRoll) in the Swarm Coordination block
+    const deltaPitch = (typeof slaveDrone.dPitch === 'number')
+      ? slaveDrone.dPitch
+      : (masterDrone.pitch - slaveDrone.pitch);
+    const deltaRoll = (typeof slaveDrone.dRoll === 'number')
+      ? slaveDrone.dRoll
+      : (masterDrone.roll - slaveDrone.roll);
+    const deltaYaw = masterDrone.yaw - slaveDrone.yaw;
+
+    if (swarmDeltaPitch) swarmDeltaPitch.textContent = `${deltaPitch >= 0 ? '+' : ''}${deltaPitch.toFixed(2)}°`;
+    if (swarmDeltaRoll) swarmDeltaRoll.textContent = `${deltaRoll >= 0 ? '+' : ''}${deltaRoll.toFixed(2)}°`;
+    if (swarmDeltaYaw) swarmDeltaYaw.textContent = `${deltaYaw >= 0 ? '+' : ''}${deltaYaw.toFixed(2)}°`;
+
+    // Map delta to 0..100% meter width, centered at 50%
+    const mapMeter = (val, maxRange = 30) => {
+      const clamped = Math.max(-maxRange, Math.min(maxRange, val));
+      return Math.round(((clamped + maxRange) / (maxRange * 2)) * 100);
+    };
+
+    if (swarmMeterPitch) swarmMeterPitch.style.width = `${mapMeter(deltaPitch, 30)}%`;
+    if (swarmMeterRoll) swarmMeterRoll.style.width = `${mapMeter(deltaRoll, 30)}%`;
+    if (swarmMeterYaw) swarmMeterYaw.style.width = `${mapMeter(deltaYaw, 45)}%`;
+
+    // Linear velocities
+    if (swarmVxMaster) swarmVxMaster.textContent = masterDrone.vx.toFixed(2);
+    if (swarmVyMaster) swarmVyMaster.textContent = masterDrone.vy.toFixed(2);
+    if (swarmVxSlave) swarmVxSlave.textContent = slaveDrone.vx.toFixed(2);
+    if (swarmVySlave) swarmVySlave.textContent = slaveDrone.vy.toFixed(2);
+
+    const deltaVx = masterDrone.vx - slaveDrone.vx;
+    const deltaVy = masterDrone.vy - slaveDrone.vy;
+    if (swarmDeltaVx) swarmDeltaVx.textContent = `${deltaVx >= 0 ? '+' : ''}${deltaVx.toFixed(2)}`;
+    if (swarmDeltaVy) swarmDeltaVy.textContent = `${deltaVy >= 0 ? '+' : ''}${deltaVy.toFixed(2)}`;
+  }
+
+  // ----------------- CONNECT / DISCONNECT SERIAL CONTROLLERS ----------------- //
+  async function connectSerial(conn) {
     if (!('serial' in navigator)) {
       logTerminal('Web Serial API not supported in this browser. Use Chrome, Edge, or Opera.', 'err');
-      alert('Please use Google Chrome, Microsoft Edge, or Opera to connect directly to the ESP32 via Bluetooth / USB Serial.');
+      alert('Please use Google Chrome, Microsoft Edge, or Opera to connect directly via Web Serial at 115200 baud.');
       return;
     }
 
-    // If already connected, clicking toggles disconnect
-    if (isEsp32Connected && esp32Port) {
-      disconnectEsp32();
+    if (conn.connected && conn.port) {
+      await disconnectSerial(conn);
       return;
     }
 
-    // Prevent concurrent open() calls
-    if (isConnectingSerial) {
-      logTerminal('A connection attempt is already in progress. Please wait a moment...', 'warn');
+    if (conn.isConnecting) {
+      logTerminal(`Connection attempt already in progress for ${conn.role.toUpperCase()}.`, 'warn', conn.role);
       return;
     }
 
-    isConnectingSerial = true;
+    conn.isConnecting = true;
+    const label = conn.role === 'master' ? 'Master (ESP32_Drone Node 1)' : 'Slave (ESP32_Drone_Slave Node 2)';
     try {
-      if (esp32Port) {
-        try { await esp32Port.close(); } catch (e) {}
+      if (conn.port) {
+        try { await conn.port.close(); } catch (e) {}
       }
 
-      logTerminal('Select the paired ESP32_Drone Standard Serial (Bluetooth SPP) COM port, or its USB COM port.', 'dim');
-      esp32Port = await navigator.serial.requestPort();
-      
-      logTerminal('Opening port at 115200 baud...', 'dim');
-      // Windows Bluetooth SPP appears as a serial COM port. Its baud rate is a
-      // Web Serial requirement; Bluetooth itself negotiates the transport speed.
-      await esp32Port.open({ baudRate: 115200, bufferSize: 65536 });
+      logTerminal(`Select COM port for ${label}...`, 'dim', conn.role);
+      conn.port = await navigator.serial.requestPort();
 
-      esp32Writer = esp32Port.writable.getWriter();
-      isEsp32Connected = true;
-      setEsp32ConnectionUi(true, 'ESP32 connected — requesting bridge status…');
-      updateBridgeControlAvailability();
+      logTerminal(`Opening ${label} at 115200 baud...`, 'dim', conn.role);
+      await conn.port.open({ baudRate: 115200, bufferSize: 65536 });
 
-      logTerminal('✅ ESP32 Connected successfully! (115200 Baud)', 'ack');
-      updateBtUIModal(true, 'ESP32 Connected (115200 Baud)');
-      readEsp32SerialStream(esp32Port);
+      conn.writer = conn.port.writable.getWriter();
+      conn.connected = true;
 
-      // Send initial status ping
-      sendEsp32Command('P\n');
-      sendEsp32Command('I\n', true); // request an immediate physical-sensor status/sample
+      updateConnectionUi(conn);
+      logTerminal(`✅ ${label} connected successfully! (115200 Baud)`, 'ack', conn.role);
+
+      // Start reader loop
+      readSerialStream(conn);
+
+      // Initial status checks
+      sendSerialCommand('P\n', conn.role, true);
+      sendSerialCommand('I\n', conn.role, true);
     } catch (err) {
-      console.warn('ESP32 serial error:', err);
+      console.warn(`Serial connect error for ${conn.role}:`, err);
       if (err.name !== 'NotFoundError') {
-        logTerminal(`Connection failed: ${err.message}`, 'err');
-        if (err.message && (err.message.includes('Failed to open') || err.message.includes('Access denied'))) {
-          logTerminal('💡 Check 1: Close Arduino IDE Serial Monitor (it locks COM9 exclusively).', 'warn');
-          logTerminal('💡 Check 2: Select "CP210x USB to UART Bridge (COM9)" in the popup instead of Bluetooth.', 'warn');
-          logTerminal('💡 Check 3: Press EN/RST button on ESP32 board to reset connection.', 'warn');
-        }
-        updateBtUIModal(false, `Error: ${err.message}`);
+        logTerminal(`Connection failed for ${label}: ${err.message}`, 'err', conn.role);
       }
     } finally {
-      isConnectingSerial = false;
+      conn.isConnecting = false;
     }
   }
+
+  async function disconnectSerial(conn) {
+    try {
+      conn.connected = false;
+      conn.droneReady = false;
+      if (conn.reader) {
+        try { await conn.reader.cancel(); } catch (e) {}
+        try { conn.reader.releaseLock(); } catch (e) {}
+        conn.reader = null;
+      }
+      if (conn.writer) {
+        try { await conn.writer.close(); } catch (e) {}
+        conn.writer = null;
+      }
+      if (conn.port) {
+        try { await conn.port.close(); } catch (e) {}
+        conn.port = null;
+      }
+      updateConnectionUi(conn);
+      logTerminal(`${conn.role === 'master' ? 'Master Node 1' : 'Slave Node 2'} Disconnected.`, 'dim', conn.role);
+    } catch (e) {
+      logTerminal(`Disconnect note: ${e.message}`, 'dim', conn.role);
+    }
+  }
+
+  async function connectEsp32Bluetooth() {
+    await connectSerial(connMaster);
+  }
+
+  async function connectEsp32Slave() {
+    await connectSerial(connSlave);
+  }
+
+  if (btnConnectMaster) btnConnectMaster.addEventListener('click', () => connectSerial(connMaster));
+  if (btnConnectSlave) btnConnectSlave.addEventListener('click', () => connectSerial(connSlave));
+  if (btnMasterStatusPill) btnMasterStatusPill.addEventListener('click', () => connectSerial(connMaster));
+  if (btnSlaveStatusPill) btnSlaveStatusPill.addEventListener('click', () => connectSerial(connSlave));
+  if (btnConnectBt) btnConnectBt.addEventListener('click', () => connectSerial(connMaster));
+  if (btnBtStatusPill) btnBtStatusPill.addEventListener('click', () => connectSerial(connMaster));
+  if (btnConnectBtSerial) btnConnectBtSerial.addEventListener('click', () => connectSerial(connMaster));
 
   if ('serial' in navigator) {
     navigator.serial.addEventListener('disconnect', (event) => {
-      if (event.target === esp32Port) {
-        logTerminal('ESP32 serial device was disconnected.', 'warn');
-        disconnectEsp32();
+      if (connMaster.port && event.target === connMaster.port) {
+        logTerminal('Master ESP32_Drone serial device disconnected.', 'warn', 'master');
+        disconnectSerial(connMaster);
+      }
+      if (connSlave.port && event.target === connSlave.port) {
+        logTerminal('Slave ESP32_Drone_Slave serial device disconnected.', 'warn', 'slave');
+        disconnectSerial(connSlave);
       }
     });
   }
 
-  async function readEsp32SerialStream(port) {
-    if (!port || !port.readable) return;
-    try {
-      serialReader = port.readable.getReader();
-    } catch (e) {
-      logTerminal(`Error acquiring serial reader: ${e.message}`, 'err');
-      return;
-    }
+  // ----------------- SERIAL STREAM PROCESSOR ----------------- //
+  function processSerialLine(trimmed, role) {
+    if (!trimmed) return;
 
-    let rxBuffer = new Uint8Array(0);
-    const textDecoder = new TextDecoder('utf-8');
+    if (trimmed.startsWith('IMU:')) {
+      try {
+        const data = JSON.parse(trimmed.slice(4));
+        const node = data.node !== undefined ? data.node : (role === 'slave' ? 2 : 1);
+        if (node === 1) {
+          masterDrone.pitch = typeof data.pitch === 'number' ? data.pitch : masterDrone.pitch;
+          masterDrone.roll = typeof data.roll === 'number' ? data.roll : masterDrone.roll;
+          masterDrone.yaw = typeof data.yaw === 'number' ? data.yaw : masterDrone.yaw;
+          if (typeof data.ax === 'number') masterDrone.ax = data.ax;
+          if (typeof data.ay === 'number') masterDrone.ay = data.ay;
+          if (typeof data.az === 'number') masterDrone.az = data.az;
+          if (typeof data.gx === 'number') masterDrone.gx = data.gx;
+          if (typeof data.gy === 'number') masterDrone.gy = data.gy;
+          if (typeof data.gz === 'number') masterDrone.gz = data.gz;
+          if (typeof data.temp === 'number') masterDrone.temp = data.temp;
+          if (data.peerOnline !== undefined) setEspNowPeerOnline(data.peerOnline);
+          masterDrone.lastSeen = Date.now();
+          updateVelocityIntegration(masterDrone, masterDrone.ax, masterDrone.ay);
+          if (window.droneImu) window.droneImu.injectHardwareTelemetry(data);
+          updateMasterUI();
+          updateRelativeKinematicsUI();
+        } else if (node === 2) {
+          slaveDrone.pitch = typeof data.pitch === 'number' ? data.pitch : slaveDrone.pitch;
+          slaveDrone.roll = typeof data.roll === 'number' ? data.roll : slaveDrone.roll;
+          slaveDrone.yaw = typeof data.yaw === 'number' ? data.yaw : slaveDrone.yaw;
+          if (typeof data.ax === 'number') slaveDrone.ax = data.ax;
+          if (typeof data.ay === 'number') slaveDrone.ay = data.ay;
+          if (typeof data.az === 'number') slaveDrone.az = data.az;
+          if (typeof data.gx === 'number') slaveDrone.gx = data.gx;
+          if (typeof data.gy === 'number') slaveDrone.gy = data.gy;
+          if (typeof data.gz === 'number') slaveDrone.gz = data.gz;
+          if (typeof data.temp === 'number') slaveDrone.temp = data.temp;
+          if (typeof data.dPitch === 'number') slaveDrone.dPitch = data.dPitch;
+          if (typeof data.dRoll === 'number') slaveDrone.dRoll = data.dRoll;
+          slaveDrone.source = 'direct';
+          slaveDrone.lastSeen = Date.now();
+          updateVelocityIntegration(slaveDrone, slaveDrone.ax, slaveDrone.ay);
+          updateSlaveUI();
+          updateRelativeKinematicsUI();
+        }
+      } catch (e) {
+        logTerminal(`Invalid IMU sample ignored: ${e.message}`, 'warn', role);
+      }
+    } else if (trimmed.startsWith('PEER_IMU:')) {
+      try {
+        const data = JSON.parse(trimmed.slice(9));
+        const peerNode = data.node || 2;
+        if (peerNode === 2) {
+          slaveDrone.nodeId = 2;
+          slaveDrone.pitch = typeof data.pitch === 'number' ? data.pitch : slaveDrone.pitch;
+          slaveDrone.roll = typeof data.roll === 'number' ? data.roll : slaveDrone.roll;
+          slaveDrone.yaw = typeof data.yaw === 'number' ? data.yaw : slaveDrone.yaw;
+          if (typeof data.ax === 'number') slaveDrone.ax = data.ax;
+          if (typeof data.ay === 'number') slaveDrone.ay = data.ay;
+          if (typeof data.az === 'number') slaveDrone.az = data.az;
+          if (typeof data.gx === 'number') slaveDrone.gx = data.gx;
+          if (typeof data.gy === 'number') slaveDrone.gy = data.gy;
+          if (typeof data.gz === 'number') slaveDrone.gz = data.gz;
+          if (typeof data.temp === 'number') slaveDrone.temp = data.temp;
+          if (typeof data.dPitch === 'number') slaveDrone.dPitch = data.dPitch;
+          if (typeof data.dRoll === 'number') slaveDrone.dRoll = data.dRoll;
 
-    function appendChunk(buf1, buf2) {
-      const merged = new Uint8Array(buf1.length + buf2.length);
-      merged.set(buf1, 0);
-      merged.set(buf2, buf1.length);
-      return merged;
-    }
-
-    function processTextString(str) {
-      const lines = str.split('\n');
-      for (const l of lines) {
-        const trimmed = l.trim();
-        if (trimmed) {
-          if (trimmed.startsWith('IMU:')) {
-            try {
-              const sensorData = JSON.parse(trimmed.slice(4));
-              if (window.droneImu) window.droneImu.injectHardwareTelemetry(sensorData);
-            } catch (e) {
-              logTerminal(`Invalid IMU sample ignored: ${e.message}`, 'warn');
-            }
-          } else if (trimmed.startsWith('IMU_STATUS:')) {
-            const status = trimmed.slice('IMU_STATUS:'.length);
-            logTerminal(`IMU ${status}`, status.includes('READY') ? 'ack' : 'warn');
-          } else if (trimmed.startsWith('ACK:')) {
-            logTerminal(trimmed, 'ack');
-            if (trimmed.startsWith('ACK:TAKEOFF')) {
-              state.isAirborne = true;
-              if (window.droneImu) window.droneImu.setAirborne(true);
-            } else if (trimmed.startsWith('ACK:LAND') || trimmed.startsWith('ACK:STOP')) {
-              state.isAirborne = false;
-              if (window.droneImu) window.droneImu.setAirborne(false);
-            }
-          } else if (trimmed.startsWith('STATUS:')) {
-            const wifiReady = /WIFI=CONNECTED/.test(trimmed) && /DRONE=READY/.test(trimmed);
-            esp32DroneReady = wifiReady;
-            updateBridgeControlAvailability();
-            updateBtUIModal(wifiReady, wifiReady ? 'Bridge ready: ESP32 → drone Wi‑Fi connected' : 'ESP32 connected, but drone Wi‑Fi is not ready');
-            logTerminal(trimmed, wifiReady ? 'ack' : 'warn');
+          if (!connSlave.connected) {
+            slaveDrone.source = 'mesh';
+            updateVelocityIntegration(slaveDrone, slaveDrone.ax, slaveDrone.ay);
           }
-          else if (trimmed.startsWith('[VIDEO]') || trimmed.startsWith('[WIFI]') || trimmed.startsWith('[BT]')) logTerminal(trimmed, 'ack');
-          else if (trimmed.includes('FAIL') || trimmed.includes('Error')) logTerminal(trimmed, 'err');
-          else logTerminal(trimmed, 'out');
+          slaveDrone.lastSeen = Date.now();
+          setEspNowPeerOnline(1);
+          updateSlaveUI();
+          updateRelativeKinematicsUI();
+        } else if (peerNode === 1) {
+          masterDrone.nodeId = 1;
+          masterDrone.pitch = typeof data.pitch === 'number' ? data.pitch : masterDrone.pitch;
+          masterDrone.roll = typeof data.roll === 'number' ? data.roll : masterDrone.roll;
+          masterDrone.yaw = typeof data.yaw === 'number' ? data.yaw : masterDrone.yaw;
+          if (typeof data.ax === 'number') masterDrone.ax = data.ax;
+          if (typeof data.ay === 'number') masterDrone.ay = data.ay;
+          if (typeof data.az === 'number') masterDrone.az = data.az;
+          if (typeof data.gx === 'number') masterDrone.gx = data.gx;
+          if (typeof data.gy === 'number') masterDrone.gy = data.gy;
+          if (typeof data.gz === 'number') masterDrone.gz = data.gz;
+          if (typeof data.temp === 'number') masterDrone.temp = data.temp;
+          masterDrone.lastSeen = Date.now();
+          setEspNowPeerOnline(1);
+          updateMasterUI();
+          updateRelativeKinematicsUI();
+        }
+      } catch (e) {
+        logTerminal(`Invalid PEER_IMU sample ignored: ${e.message}`, 'warn', role);
+      }
+    } else if (trimmed.startsWith('STATUS:')) {
+      const kvStr = trimmed.slice(7);
+      const pairs = kvStr.split(',');
+      const statusObj = {};
+      for (const p of pairs) {
+        const [k, v] = p.split('=');
+        if (k && v) statusObj[k.trim().toUpperCase()] = v.trim();
+      }
+
+      // 1. Master Connection Indicator
+      if (statusObj.NODE === 'MASTER' || role === 'master') {
+        connMaster.connected = true;
+        if (btnMasterStatusPill) btnMasterStatusPill.className = 'pill-badge pill-green';
+        if (masterStatusText) masterStatusText.textContent = 'MASTER: CONNECTED';
+      }
+
+      // 2. Slave Connection (SLAVE_LINK / MASTER_LINK) & ESP-NOW Mesh status
+      if (statusObj.SLAVE_LINK !== undefined) {
+        const isOnline = (statusObj.SLAVE_LINK === 'ONLINE' || statusObj.SLAVE_LINK === '1');
+        setEspNowPeerOnline(isOnline ? 1 : 0);
+        if (btnSlaveStatusPill) {
+          btnSlaveStatusPill.className = `pill-badge ${isOnline || connSlave.connected ? 'pill-purple' : 'pill-red'}`;
+        }
+        if (slaveStatusText) {
+          slaveStatusText.textContent = connSlave.connected ? 'SLAVE: CONNECTED' : (isOnline ? 'SLAVE: ONLINE' : 'SLAVE: OFFLINE');
+        }
+      } else if (statusObj.NODE === 'SLAVE' || role === 'slave') {
+        connSlave.connected = true;
+        if (btnSlaveStatusPill) btnSlaveStatusPill.className = 'pill-badge pill-purple';
+        if (slaveStatusText) slaveStatusText.textContent = 'SLAVE: CONNECTED';
+      }
+
+      if (statusObj.MASTER_LINK !== undefined) {
+        const isOnline = (statusObj.MASTER_LINK === 'ONLINE' || statusObj.MASTER_LINK === '1');
+        setEspNowPeerOnline(isOnline ? 1 : 0);
+        if (btnMasterStatusPill && !connMaster.connected) {
+          btnMasterStatusPill.className = `pill-badge ${isOnline ? 'pill-green' : 'pill-red'}`;
+          masterStatusText.textContent = isOnline ? 'MASTER: ONLINE (MESH)' : 'MASTER: DISCONNECTED';
         }
       }
-    }
 
-    try {
-      while (isEsp32Connected && serialReader) {
-        const { value, done } = await serialReader.read();
-        if (done) break;
-        if (!value || value.length === 0) continue;
+      // 3. ESP-NOW Mesh Status Explicit Indicators
+      if (statusObj.ESP_NOW || statusObj.MESH) {
+        const meshVal = statusObj.ESP_NOW || statusObj.MESH;
+        setEspNowPeerOnline(meshVal === 'ONLINE' || meshVal === '1');
+      }
 
-        rxBuffer = appendChunk(rxBuffer, value);
+      // 4. Swarm Sync State
+      if (statusObj.SWARM_SYNC) {
+        setSwarmSyncState(statusObj.SWARM_SYNC === 'ON' || statusObj.SWARM_SYNC === 'ENABLED');
+      }
 
-        // State machine to parse both binary video frames and ASCII text lines
-        while (rxBuffer.length > 0) {
-          // Look for 4-byte magic sync header: 0xDE, 0xAD, 0xBE, 0xEF
-          let magicIdx = -1;
-          for (let i = 0; i <= rxBuffer.length - 4; i++) {
-            if (rxBuffer[i] === 0xDE && rxBuffer[i+1] === 0xAD && rxBuffer[i+2] === 0xBE && rxBuffer[i+3] === 0xEF) {
-              magicIdx = i;
-              break;
-            }
-          }
-
-          if (magicIdx === -1) {
-            // No magic header found. Check if there are any newline characters
-            const lastNl = rxBuffer.lastIndexOf(10); // '\n' = 10
-            if (lastNl !== -1) {
-              const textBytes = rxBuffer.subarray(0, lastNl + 1);
-              rxBuffer = rxBuffer.subarray(lastNl + 1);
-              processTextString(textDecoder.decode(textBytes));
-            } else if (rxBuffer.length > 4096) {
-              // Safety flush
-              rxBuffer = new Uint8Array(0);
-            }
-            break; // Await more incoming data
-          }
-
-          // If magic header is found at index > 0, the bytes before it are text
-          if (magicIdx > 0) {
-            const textBytes = rxBuffer.subarray(0, magicIdx);
-            rxBuffer = rxBuffer.subarray(magicIdx);
-            processTextString(textDecoder.decode(textBytes));
-          }
-
-          // Magic header is now at index 0. Need at least 8 bytes for magic + length
-          if (rxBuffer.length < 8) {
-            break; // Await more data
-          }
-
-          const frameLen = ((rxBuffer[4] << 24) >>> 0) | (rxBuffer[5] << 16) | (rxBuffer[6] << 8) | rxBuffer[7];
-
-          // Sanity check frame length (typical JPEG is 200 bytes .. 64KB)
-          if (frameLen <= 0 || frameLen > 100000) {
-            // Corrupted / desynced length: discard leading byte and re-scan
-            rxBuffer = rxBuffer.subarray(1);
-            continue;
-          }
-
-          // Check if full JPEG payload is present
-          if (rxBuffer.length < 8 + frameLen) {
-            break; // Await rest of JPEG bytes
-          }
-
-          // Complete frame available!
-          const jpegBytes = rxBuffer.slice(8, 8 + frameLen);
-          rxBuffer = rxBuffer.subarray(8 + frameLen);
-
-          // Render live frame
-          await renderBtVideoFrame(jpegBytes);
+      // 5. Bluetooth & Drone Wi-Fi State
+      if (statusObj.BT !== undefined) {
+        state.btConnected = (statusObj.BT === '1');
+      }
+      if (statusObj.WIFI === 'CONNECTED' && (statusObj.DRONE === 'READY' || statusObj.DRONE_LINK === 'READY')) {
+        if (role === 'master' || statusObj.NODE === 'MASTER') {
+          connMaster.droneReady = true;
+          esp32DroneReady = true;
+          updateBridgeControlAvailability();
+          updateBtUIModal(true, 'Bridge ready: Master ESP32 → drone Wi-Fi connected');
         }
       }
-    } catch (e) {
-      logTerminal(`Serial read stream note: ${e.message}`, 'warn');
-    } finally {
-      if (serialReader) {
-        try { serialReader.releaseLock(); } catch (err) {}
-        serialReader = null;
+      logTerminal(trimmed, 'ack', role);
+    } else if (trimmed.startsWith('SWARM_SYNC:')) {
+      setSwarmSyncState(trimmed.includes('ENABLED'));
+      logTerminal(trimmed, 'ack', role);
+    } else if (trimmed.startsWith('IMU_STATUS:')) {
+      const status = trimmed.slice('IMU_STATUS:'.length);
+      logTerminal(`IMU ${status}`, status.includes('READY') ? 'ack' : 'warn', role);
+    } else if (trimmed.startsWith('ACK:')) {
+      logTerminal(trimmed, 'ack', role);
+      if (trimmed.startsWith('ACK:TAKEOFF')) {
+        state.isAirborne = true;
+        if (window.droneImu) window.droneImu.setAirborne(true);
+      } else if (trimmed.startsWith('ACK:LAND') || trimmed.startsWith('ACK:STOP')) {
+        state.isAirborne = false;
+        if (window.droneImu) window.droneImu.setAirborne(false);
       }
+    } else if (trimmed.startsWith('[VIDEO]') || trimmed.startsWith('[WIFI]') || trimmed.startsWith('[BT]')) {
+      logTerminal(trimmed, 'ack', role);
+    } else if (trimmed.includes('FAIL') || trimmed.includes('Error')) {
+      logTerminal(trimmed, 'err', role);
+    } else {
+      logTerminal(trimmed, 'out', role);
     }
   }
 
+  function appendChunk(buf1, buf2) {
+    const merged = new Uint8Array(buf1.length + buf2.length);
+    merged.set(buf1, 0);
+    merged.set(buf2, buf1.length);
+    return merged;
+  }
+
+  // ----------------- FPV VIDEO BINARY FRAME RENDERER ----------------- //
   async function renderBtVideoFrame(jpegBytes) {
-    if (!jpegBytes || jpegBytes.length < 100) return;
+    if (!jpegBytes || jpegBytes.length < 10) return;
     try {
       const blob = new Blob([jpegBytes], { type: 'image/jpeg' });
+
+      // Automatically engage ESP32 live stream display if on synthetic standby
+      if (activeVideoSource === 'synthetic') {
+        activeVideoSource = 'drone_bluetooth';
+        localStorage.setItem('drone_video_source', 'drone_bluetooth');
+        if (selectCameraFeed) selectCameraFeed.value = 'drone_bluetooth';
+      }
+
       if (window.createImageBitmap) {
         try {
           const bmp = await createImageBitmap(blob);
@@ -445,24 +876,12 @@ document.addEventListener('DOMContentLoaded', () => {
             standbyOverlay.classList.add('hide');
           }
           drawVideoFrame();
-        } catch (e) {
-          loadFallbackImage(blob);
+          return;
+        } catch (bitmapErr) {
+          // Fall through to Image tag fallback
         }
-      } else {
-        loadFallbackImage(blob);
       }
 
-      // Also forward frame to Node.js backend so disk saving, auto-capture & snapshot APIs work
-      if (videoWs && videoWs.readyState === WebSocket.OPEN && videoWs.bufferedAmount < 65536) {
-        videoWs.send(jpegBytes);
-      }
-    } catch (err) {
-      console.warn('renderBtVideoFrame error:', err);
-    }
-  }
-
-  function loadFallbackImage(blob) {
-    try {
       const oldUrl = currentBlobUrl;
       currentBlobUrl = URL.createObjectURL(blob);
       fallbackImg.onload = () => {
@@ -474,86 +893,196 @@ document.addEventListener('DOMContentLoaded', () => {
         drawVideoFrame();
         if (oldUrl) URL.revokeObjectURL(oldUrl);
       };
+      fallbackImg.onerror = () => {
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+      };
       fallbackImg.src = currentBlobUrl;
-    } catch (e) {}
+    } catch (e) {
+      console.warn('renderBtVideoFrame error:', e);
+    }
   }
 
-  let isSendingSerial = false;
-  let lastSendErrorLogged = 0;
+  // ----------------- SERIAL STREAM READER & BINARY JPEG PARSER ----------------- //
+  async function readSerialStream(conn) {
+    if (!conn.port || !conn.port.readable) return;
+    try {
+      conn.reader = conn.port.readable.getReader();
+    } catch (e) {
+      logTerminal(`Error acquiring reader for ${conn.role}: ${e.message}`, 'err', conn.role);
+      return;
+    }
 
-  async function sendEsp32Command(data, priority = false) {
-    if (!esp32Writer || !isEsp32Connected) return;
+    const textDecoder = new TextDecoder('utf-8');
 
-    if (isSendingSerial) {
-      if (!priority) return; // Drop high-frequency stick packets if writer is busy
+    function processTextString(str) {
+      if (!str) return;
+      const lines = str.split('\n');
+      for (const l of lines) {
+        processSerialLine(l.trim(), conn.role);
+      }
+    }
+
+    try {
+      while (conn.connected && conn.reader) {
+        const { value, done } = await conn.reader.read();
+        if (done) break;
+        if (!value || value.length === 0) continue;
+
+        conn.rxBuffer = appendChunk(conn.rxBuffer, value);
+
+        while (conn.rxBuffer.length > 0) {
+          // Check for binary JPEG video magic header pattern: 0xDE, 0xAD, 0xBE, 0xEF
+          let magicIdx = -1;
+          const searchLen = conn.rxBuffer.length - 4;
+          for (let i = 0; i <= searchLen; i++) {
+            if (conn.rxBuffer[i] === 0xDE &&
+                conn.rxBuffer[i + 1] === 0xAD &&
+                conn.rxBuffer[i + 2] === 0xBE &&
+                conn.rxBuffer[i + 3] === 0xEF) {
+              magicIdx = i;
+              break;
+            }
+          }
+
+          if (magicIdx === -1) {
+            // Check for partial header matches at tail (up to 3 bytes)
+            let partialHeaderLen = 0;
+            if (conn.rxBuffer.length >= 1 && conn.rxBuffer[conn.rxBuffer.length - 1] === 0xDE) {
+              partialHeaderLen = 1;
+            }
+            if (conn.rxBuffer.length >= 2 && conn.rxBuffer[conn.rxBuffer.length - 2] === 0xDE && conn.rxBuffer[conn.rxBuffer.length - 1] === 0xAD) {
+              partialHeaderLen = 2;
+            }
+            if (conn.rxBuffer.length >= 3 && conn.rxBuffer[conn.rxBuffer.length - 3] === 0xDE && conn.rxBuffer[conn.rxBuffer.length - 2] === 0xAD && conn.rxBuffer[conn.rxBuffer.length - 1] === 0xBE) {
+              partialHeaderLen = 3;
+            }
+
+            const safeLimit = conn.rxBuffer.length - partialHeaderLen;
+            const lastNl = conn.rxBuffer.subarray(0, safeLimit).lastIndexOf(10);
+            if (lastNl !== -1) {
+              const textBytes = conn.rxBuffer.subarray(0, lastNl + 1);
+              conn.rxBuffer = conn.rxBuffer.subarray(lastNl + 1);
+              processTextString(textDecoder.decode(textBytes));
+            } else if (conn.rxBuffer.length > 8192) {
+              conn.rxBuffer = conn.rxBuffer.subarray(safeLimit);
+            }
+            break;
+          }
+
+          // If text bytes precede magicIdx, parse them as ASCII line telemetry
+          if (magicIdx > 0) {
+            const textBytes = conn.rxBuffer.subarray(0, magicIdx);
+            conn.rxBuffer = conn.rxBuffer.subarray(magicIdx);
+            processTextString(textDecoder.decode(textBytes));
+          }
+
+          // Need at least 8 bytes for 4-byte magic + 4-byte length
+          if (conn.rxBuffer.length < 8) break;
+
+          // 4 bytes of frame length (Big-Endian)
+          const frameLen = ((conn.rxBuffer[4] << 24) >>> 0) +
+                           (conn.rxBuffer[5] << 16) +
+                           (conn.rxBuffer[6] << 8) +
+                           conn.rxBuffer[7];
+
+          if (frameLen <= 0 || frameLen > 200000) {
+            // Discard corrupted magic header and resync
+            conn.rxBuffer = conn.rxBuffer.subarray(4);
+            continue;
+          }
+
+          // Check if entire raw JPEG payload has arrived
+          if (conn.rxBuffer.length < 8 + frameLen) break;
+
+          // Extract raw JPEG payload bytes and render frame
+          const jpegBytes = conn.rxBuffer.slice(8, 8 + frameLen);
+          conn.rxBuffer = conn.rxBuffer.subarray(8 + frameLen);
+          await renderBtVideoFrame(jpegBytes);
+        }
+      }
+    } catch (e) {
+      logTerminal(`Serial read stream note (${conn.role}): ${e.message}`, 'warn', conn.role);
+    } finally {
+      if (conn.reader) {
+        try { conn.reader.releaseLock(); } catch (err) {}
+        conn.reader = null;
+      }
+    }
+  }
+
+  // ----------------- SERIAL COMMAND DISPATCHER ----------------- //
+  async function sendToWriter(conn, data, priority) {
+    if (!conn.writer || !conn.connected) return;
+
+    if (conn.isSending) {
+      if (!priority) return;
       let waitCount = 0;
-      while (isSendingSerial && waitCount < 8) {
+      while (conn.isSending && waitCount < 8) {
         await new Promise(r => setTimeout(r, 20));
         waitCount++;
       }
-      if (isSendingSerial) return;
+      if (conn.isSending) return;
     }
 
-    isSendingSerial = true;
+    conn.isSending = true;
     try {
-      if (esp32Writer.ready) {
-        await esp32Writer.ready;
+      if (conn.writer.ready) {
+        await conn.writer.ready;
       }
       if (typeof data === 'string') {
         const encoder = new TextEncoder();
-        await esp32Writer.write(encoder.encode(data));
+        await conn.writer.write(encoder.encode(data));
       } else if (data instanceof Uint8Array) {
-        await esp32Writer.write(data);
+        await conn.writer.write(data);
       }
     } catch (e) {
       const now = Date.now();
-      // Throttle error notifications so terminal doesn't get flooded
-      if (now - lastSendErrorLogged > 3500) {
-        lastSendErrorLogged = now;
-        logTerminal(`Send Error: ${e.message}`, 'err');
+      if (now - conn.lastSendErrorLogged > 3500) {
+        conn.lastSendErrorLogged = now;
+        logTerminal(`Send Error (${conn.role}): ${e.message}`, 'err', conn.role);
       }
 
-      // Automatically recover from errored stream writer
       try {
-        if (esp32Writer) {
-          esp32Writer.releaseLock();
-          esp32Writer = null;
+        if (conn.writer) {
+          conn.writer.releaseLock();
+          conn.writer = null;
         }
       } catch (err) {}
 
-      if (esp32Port && esp32Port.writable) {
+      if (conn.port && conn.port.writable) {
         try {
-          esp32Writer = esp32Port.writable.getWriter();
+          conn.writer = conn.port.writable.getWriter();
         } catch (err) {
-          disconnectEsp32();
+          disconnectSerial(conn);
         }
       } else {
-        disconnectEsp32();
+        disconnectSerial(conn);
       }
     } finally {
-      isSendingSerial = false;
+      conn.isSending = false;
     }
   }
 
-  function updateBtUIModal(connected, text) {
-    if (esp32BtDot) esp32BtDot.className = 'v-bt-dot ' + (connected ? 'connected' : 'error');
-    if (esp32BtStatusText) esp32BtStatusText.textContent = text;
-    if (esp32QuickTest) {
-      if (connected) esp32QuickTest.classList.remove('hide');
-      else esp32QuickTest.classList.add('hide');
+  async function sendSerialCommand(data, target = 'both', priority = false) {
+    if (target === 'master' || target === 'both') {
+      if (connMaster.connected) await sendToWriter(connMaster, data, priority);
+    }
+    if (target === 'slave' || target === 'both') {
+      if (connSlave.connected) await sendToWriter(connSlave, data, priority);
     }
   }
 
-  if (btnConnectBt) btnConnectBt.addEventListener('click', connectEsp32Bluetooth);
-  if (btnBtStatusPill) btnBtStatusPill.addEventListener('click', connectEsp32Bluetooth);
-  if (btnConnectBtSerial) btnConnectBtSerial.addEventListener('click', connectEsp32Bluetooth);
+  async function sendEsp32Command(data, priority = false) {
+    return sendSerialCommand(data, 'both', priority);
+  }
 
-  // Terminal Send Action
+  // Terminal Send Action with Target Selection
   function submitTermInput() {
     const val = termInput.value.trim();
     if (!val) return;
-    logTerminal(`TX > ${val}`, 'normal');
-    sendEsp32Command(val + '\n');
+    const target = termTarget ? termTarget.value : 'both';
+    logTerminal(`TX [${target.toUpperCase()}] > ${val}`, 'normal', target);
+    sendSerialCommand(val + '\n', target, true);
     termInput.value = '';
   }
 
@@ -911,43 +1440,95 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastBtStickTime = 0;
   let lastBtRoll = 128, lastBtPitch = 128, lastBtThrottle = 128, lastBtYaw = 128;
 
+  function triggerSwarmTakeoff() {
+    sendSerialCommand('T\n', 'both', true);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'takeoff' }));
+    }
+    state.isAirborne = true;
+    if (window.droneImu) window.droneImu.setAirborne(true);
+    logTerminal('TX > SWARM TAKEOFF [T]', 'ack');
+  }
+
+  function triggerSwarmLand() {
+    sendSerialCommand('L\n', 'both', true);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'land' }));
+    }
+    state.isAirborne = false;
+    if (window.droneImu) window.droneImu.setAirborne(false);
+    logTerminal('TX > SWARM LAND [L]', 'ack');
+  }
+
+  function triggerSwarmEmergency() {
+    sendSerialCommand('S\n', 'both', true);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'emergency_stop' }));
+    }
+    state.isAirborne = false;
+    if (window.droneImu) window.droneImu.setAirborne(false);
+    logTerminal('TX > SWARM EMERGENCY STOP [S]', 'err');
+  }
+
+  function triggerSwarmCalibrate() {
+    sendSerialCommand('G\n', 'both', true);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'calibrate_gyro' }));
+    }
+    logTerminal('TX > SWARM GYRO CALIBRATION [G]', 'ack');
+  }
+
+  function triggerStatusQuery() {
+    sendSerialCommand('P\n', 'both', true);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'status_query' }));
+    }
+    logTerminal('TX > STATUS QUERY [P]', 'ack');
+  }
+
+  function toggleSwarmSync() {
+    sendSerialCommand('M\n', 'both', true);
+    setSwarmSyncState(!swarmSyncEnabled);
+    if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
+      telemetryWs.send(JSON.stringify({ action: 'swarm_sync', enabled: swarmSyncEnabled }));
+    }
+    logTerminal(`TX > SWARM SYNC TOGGLE [M] (Now: ${swarmSyncEnabled ? 'ENABLED' : 'DISABLED'})`, 'ack');
+  }
+
   function dispatchFlightCommand(payload) {
     if (!payload) return;
 
-    const isBluetoothMode = state.connectionMode === 'bluetooth';
-    const requiresBridge = ['takeoff', 'land', 'emergency_stop', 'calibrate_gyro', 'handshake', 'stick'].includes(payload.action);
-    if (isBluetoothMode && requiresBridge && (!isEsp32Connected || !esp32DroneReady)) {
-      logTerminal('Control blocked: ESP32 must report DRONE=READY. Check its Wi-Fi/SSID, then reconnect or press Ping.', 'err');
-      if (isEsp32Connected) sendEsp32Command('P\n', true);
+    if (payload.action === 'takeoff') {
+      triggerSwarmTakeoff();
       return;
+    } else if (payload.action === 'land') {
+      triggerSwarmLand();
+      return;
+    } else if (payload.action === 'emergency_stop') {
+      triggerSwarmEmergency();
+      return;
+    } else if (payload.action === 'calibrate_gyro') {
+      triggerSwarmCalibrate();
+      return;
+    } else if (payload.action === 'status_query') {
+      triggerStatusQuery();
+      return;
+    } else if (payload.action === 'swarm_sync') {
+      toggleSwarmSync();
+      return;
+    } else if (payload.action === 'handshake') {
+      sendSerialCommand('H\n', 'both', true);
+      logTerminal('TX > HANDSHAKE [H]', 'out');
     }
 
-    // Update internal state from dispatched flight commands (supports live simulation & manual controls)
+    // Stick or other continuous actions
     if (payload.action === 'stick') {
       if (typeof payload.roll === 'number') state.roll = payload.roll;
       if (typeof payload.pitch === 'number') state.pitch = payload.pitch;
       if (typeof payload.throttle === 'number') state.throttle = payload.throttle;
       if (typeof payload.yaw === 'number') state.yaw = payload.yaw;
-    }
 
-    // 1. Send via Bluetooth Serial to ESP32 Bridge
-    if (isEsp32Connected && esp32Writer) {
-      if (payload.action === 'takeoff') {
-        sendEsp32Command('T\n', true);
-        logTerminal('TX > TAKEOFF [T]', 'ack');
-      } else if (payload.action === 'land') {
-        sendEsp32Command('L\n', true);
-        logTerminal('TX > LAND [L]', 'ack');
-      } else if (payload.action === 'emergency_stop') {
-        sendEsp32Command('S\n', true);
-        logTerminal('TX > EMERGENCY STOP [S]', 'err');
-      } else if (payload.action === 'calibrate_gyro') {
-        sendEsp32Command('G\n', true);
-        logTerminal('TX > GYRO CALIBRATION [G]', 'ack');
-      } else if (payload.action === 'handshake') {
-        sendEsp32Command('H\n', true);
-        logTerminal('TX > HANDSHAKE [H]', 'out');
-      } else if (payload.action === 'stick') {
+      if (connMaster.connected || connSlave.connected) {
         const r = payload.roll !== undefined ? payload.roll : 128;
         const p = payload.pitch !== undefined ? payload.pitch : 128;
         const t = payload.throttle !== undefined ? payload.throttle : 128;
@@ -956,7 +1537,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const now = Date.now();
         const stickChanged = (r !== lastBtRoll || p !== lastBtPitch || t !== lastBtThrottle || y !== lastBtYaw);
         
-        // Rate-limit stick frames over Bluetooth: send when sticks change, or 5 Hz heartbeat
+        // Rate-limit stick frames over serial: send when sticks change, or 5 Hz heartbeat
         if (stickChanged || (now - lastBtStickTime >= 200)) {
           lastBtStickTime = now;
           lastBtRoll = r;
@@ -965,12 +1546,11 @@ document.addEventListener('DOMContentLoaded', () => {
           lastBtYaw = y;
           const cs = (r ^ p ^ t ^ y) & 0xFF;
           const pkt = new Uint8Array([0x66, r, p, t, y, 0x00, cs, 0x99]);
-          sendEsp32Command(pkt, false);
+          sendSerialCommand(pkt, 'both', false);
         }
       }
     }
 
-    // 2. Relay to Node.js Backend UDP Socket
     if (telemetryWs && telemetryWs.readyState === WebSocket.OPEN) {
       telemetryWs.send(JSON.stringify(payload));
     }
@@ -984,6 +1564,11 @@ document.addEventListener('DOMContentLoaded', () => {
     state.heartbeatCounter++;
     if (heartbeatText) {
       heartbeatText.textContent = `25Hz HEARTBEAT #${state.heartbeatCounter % 1000}`;
+    }
+
+    // Check peer timeout: if no fresh slave packet for > 4.5 seconds, mark offline
+    if (slaveDrone.lastSeen > 0 && (Date.now() - slaveDrone.lastSeen > 4500)) {
+      setEspNowPeerOnline(0);
     }
 
     // Compute raw values
@@ -1058,11 +1643,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Update UI Metrics from physical IMU state
+    // Update UI Metrics from physical IMU state or simulation
     const thrPct = Math.round((state.throttle / 255) * 100);
-    const rollAngle = window.droneImu ? window.droneImu.currentIMU.rollDeg : parseFloat(((state.roll - 128) * (28.5 / 127.0)).toFixed(1));
-    const pitchAngle = window.droneImu ? window.droneImu.currentIMU.pitchDeg : parseFloat(((state.pitch - 128) * (28.5 / 127.0)).toFixed(1));
-    const yawHeading = window.droneImu ? window.droneImu.currentIMU.yawDeg : Math.round((state.yaw - 128) * (180.0 / 127.0));
+    const hasLiveMasterImu = masterDrone.lastSeen > 0 && (Date.now() - masterDrone.lastSeen < 2500);
+    const rollAngle = hasLiveMasterImu ? masterDrone.roll : (window.droneImu ? window.droneImu.currentIMU.rollDeg : parseFloat(((state.roll - 128) * (28.5 / 127.0)).toFixed(1)));
+    const pitchAngle = hasLiveMasterImu ? masterDrone.pitch : (window.droneImu ? window.droneImu.currentIMU.pitchDeg : parseFloat(((state.pitch - 128) * (28.5 / 127.0)).toFixed(1)));
+    const yawHeading = hasLiveMasterImu ? masterDrone.yaw : (window.droneImu ? window.droneImu.currentIMU.yawDeg : Math.round((state.yaw - 128) * (180.0 / 127.0)));
 
     if (dispThrottlePct) dispThrottlePct.textContent = `${thrPct}%`;
     if (dispThrottleRaw) dispThrottleRaw.textContent = `RAW: ${state.throttle}`;
@@ -1076,33 +1662,37 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hudPitchRollTag) hudPitchRollTag.textContent = `PITCH: ${pitchAngle.toFixed(1)}° | ROLL: ${rollAngle.toFixed(1)}°`;
     if (hudThrTag) hudThrTag.textContent = `THR: ${thrPct}%`;
 
-    // Render Artificial Horizon Sphere
-    DroneHUD.renderAttitudeSphere(attitudeCanvas, rollAngle, pitchAngle);
+    // Render Master Node 1 Artificial Horizon Sphere
+    DroneHUD.renderAttitudeSphere(attitudeCanvasMaster, rollAngle, pitchAngle);
+    if (attitudeCanvas) DroneHUD.renderAttitudeSphere(attitudeCanvas, rollAngle, pitchAngle);
+
+    // Render Slave Node 2 Artificial Horizon Sphere
+    DroneHUD.renderAttitudeSphere(attitudeCanvasSlave, slaveDrone.roll, slaveDrone.pitch);
+
+    // Refresh Gauges & Relative Kinematics UI
+    updateMasterUI();
+    updateSlaveUI();
+    updateRelativeKinematicsUI();
   }, 40);
 
   // ----------------- ACTION BUTTON EVENTS ----------------- //
-  function triggerTakeoff() {
-    dispatchFlightCommand({ action: 'takeoff' });
-  }
-
-  function triggerLand() {
-    dispatchFlightCommand({ action: 'land' });
-  }
-
-  function triggerEmergency() {
-    dispatchFlightCommand({ action: 'emergency_stop' });
-  }
-
-  if (btnTakeoff) btnTakeoff.addEventListener('click', triggerTakeoff);
-  if (btnLand) btnLand.addEventListener('click', triggerLand);
-  if (btnEmergency) btnEmergency.addEventListener('click', triggerEmergency);
-  if (btnCalibrate) btnCalibrate.addEventListener('click', () => dispatchFlightCommand({ action: 'calibrate_gyro' }));
+  if (btnTakeoff) btnTakeoff.addEventListener('click', triggerSwarmTakeoff);
+  if (btnLand) btnLand.addEventListener('click', triggerSwarmLand);
+  if (btnEmergency) btnEmergency.addEventListener('click', triggerSwarmEmergency);
+  if (btnCalibrate) btnCalibrate.addEventListener('click', triggerSwarmCalibrate);
+  if (btnStatusQuery) btnStatusQuery.addEventListener('click', triggerStatusQuery);
   if (btnHandshake) btnHandshake.addEventListener('click', () => dispatchFlightCommand({ action: 'handshake' }));
 
-  if (btnBtTakeoff) btnBtTakeoff.addEventListener('click', triggerTakeoff);
-  if (btnBtLand) btnBtLand.addEventListener('click', triggerLand);
-  if (btnBtStop) btnBtStop.addEventListener('click', triggerEmergency);
-  if (btnBtPing) btnBtPing.addEventListener('click', () => sendEsp32Command('P\n'));
+  if (btnSwarmTakeoff) btnSwarmTakeoff.addEventListener('click', triggerSwarmTakeoff);
+  if (btnSwarmLand) btnSwarmLand.addEventListener('click', triggerSwarmLand);
+  if (btnSwarmEmergency) btnSwarmEmergency.addEventListener('click', triggerSwarmEmergency);
+  if (btnSwarmCalibrate) btnSwarmCalibrate.addEventListener('click', triggerSwarmCalibrate);
+  if (btnToggleSwarmSync) btnToggleSwarmSync.addEventListener('click', toggleSwarmSync);
+
+  if (btnBtTakeoff) btnBtTakeoff.addEventListener('click', triggerSwarmTakeoff);
+  if (btnBtLand) btnBtLand.addEventListener('click', triggerSwarmLand);
+  if (btnBtStop) btnBtStop.addEventListener('click', triggerSwarmEmergency);
+  if (btnBtPing) btnBtPing.addEventListener('click', triggerStatusQuery);
   updateBridgeControlAvailability();
 
   // ----------------- VIRTUAL JOYSTICKS ----------------- //
@@ -1119,24 +1709,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------- KEYBOARD FLIGHT CONTROLS ----------------- //
   const keyState = {};
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     keyState[e.code] = true;
 
-    if (e.code === 'KeyT') triggerTakeoff();
-    else if (e.code === 'KeyL') triggerLand();
-    else if (e.code === 'Space' || e.code === 'Escape') triggerEmergency();
-    else if (e.code === 'KeyC') dispatchFlightCommand({ action: 'calibrate_gyro' });
-    else if (e.code === 'KeyH') dispatchFlightCommand({ action: 'handshake' });
-    else if (e.code === 'KeyI' && imuModal) imuModal.classList.toggle('hide');
-    else if (e.code === 'KeyM' && missionModal) missionModal.classList.toggle('hide');
-    else if (e.code === 'KeyG' && guideModal) guideModal.classList.toggle('hide');
-    else if (e.code === 'KeyE' && window.droneImu) window.droneImu.downloadCSV();
+    if (e.code === 'KeyT') {
+      e.preventDefault();
+      triggerSwarmTakeoff();
+    } else if (e.code === 'KeyL') {
+      e.preventDefault();
+      triggerSwarmLand();
+    } else if (e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyS') {
+      e.preventDefault();
+      triggerSwarmEmergency();
+    } else if (e.code === 'KeyG' || e.code === 'KeyC') {
+      e.preventDefault();
+      triggerSwarmCalibrate();
+    } else if (e.code === 'KeyP') {
+      e.preventDefault();
+      triggerStatusQuery();
+    } else if (e.code === 'KeyM') {
+      e.preventDefault();
+      toggleSwarmSync();
+    } else if (e.code === 'KeyH') {
+      e.preventDefault();
+      dispatchFlightCommand({ action: 'handshake' });
+    } else if (e.code === 'KeyI' && imuModal) {
+      imuModal.classList.toggle('hide');
+    } else if (e.code === 'KeyE' && window.droneImu) {
+      window.droneImu.downloadCSV();
+    }
 
     processKeyboardAxes();
   });
 
   window.addEventListener('keyup', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     keyState[e.code] = false;
     processKeyboardAxes();
   });
@@ -1375,7 +1982,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Resize canvas initially
+  // Resize attitude spheres initially
+  if (attitudeCanvasMaster) {
+    attitudeCanvasMaster.width = 220;
+    attitudeCanvasMaster.height = 220;
+  }
+  if (attitudeCanvasSlave) {
+    attitudeCanvasSlave.width = 220;
+    attitudeCanvasSlave.height = 220;
+  }
   if (attitudeCanvas) {
     attitudeCanvas.width = 220;
     attitudeCanvas.height = 220;

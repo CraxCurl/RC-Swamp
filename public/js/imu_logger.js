@@ -165,7 +165,15 @@ class DroneIMULogger {
       altitude: [],
       roll: [],
       pitch: [],
-      yaw: []
+      yaw: [],
+      accelZ: [],
+      totalG: [],
+      gyroRoll: [],
+      gyroPitch: [],
+      gyroYaw: [],
+      posX: [],
+      posY: [],
+      posZ: []
     };
 
     // UI Tab & Filter State
@@ -313,23 +321,35 @@ class DroneIMULogger {
    * Ingests real physical telemetry from external hardware (ESP32, Arduino, L3GD20H, BMP180, or WebSocket)
    */
   injectHardwareTelemetry(sensorData = {}) {
-    // Do not mark the hardware path active until a complete, numeric sensor
-    // sample arrives. This prevents a disconnected/garbled serial line from
-    // being shown as live IMU telemetry.
+    // Ingests real physical telemetry from external hardware (ESP32, MPU-6050, L3GD20H, BMP180)
     const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
-    const sensorValues = [sensorData.gyroX, sensorData.gx, sensorData.wx, sensorData.gyroRoll,
+    const sensorValues = [
+      sensorData.pitch, sensorData.roll, sensorData.yaw,
+      sensorData.ax, sensorData.ay, sensorData.az,
+      sensorData.gyroX, sensorData.gx, sensorData.wx, sensorData.gyroRoll,
       sensorData.gyroY, sensorData.gy, sensorData.wy, sensorData.gyroPitch,
       sensorData.gyroZ, sensorData.gz, sensorData.wz, sensorData.gyroYaw,
       sensorData.pressure, sensorData.press, sensorData.p,
       sensorData.temperature, sensorData.temp, sensorData.t,
-      sensorData.altitude, sensorData.alt];
+      sensorData.altitude, sensorData.alt
+    ];
     if (!sensorValues.some(isFiniteNumber)) return;
     this.hardwareSensorActive = true;
     this.externalSensorData = sensorData;
     this.lastHardwareSampleAt = Date.now();
     this.hardwareSource = sensorData.source || 'ESP32 IMU';
 
-    // L3GD20H 3-Axis Gyroscope inputs (deg/s)
+    // Direct pitch, roll, yaw orientation inputs (deg)
+    if (isFiniteNumber(sensorData.pitch)) { this.curPitchDeg = sensorData.pitch; }
+    if (isFiniteNumber(sensorData.roll)) { this.curRollDeg = sensorData.roll; }
+    if (isFiniteNumber(sensorData.yaw)) { this.curYawDeg = sensorData.yaw; }
+
+    // Accelerometer inputs (g)
+    if (isFiniteNumber(sensorData.ax)) this.ax = sensorData.ax;
+    if (isFiniteNumber(sensorData.ay)) this.ay = sensorData.ay;
+    if (isFiniteNumber(sensorData.az)) this.az = sensorData.az;
+
+    // 3-Axis Gyroscope inputs (deg/s)
     if (isFiniteNumber(sensorData.gyroX)) this.gyroX = sensorData.gyroX;
     else if (isFiniteNumber(sensorData.gx)) this.gyroX = sensorData.gx;
     else if (isFiniteNumber(sensorData.wx)) this.gyroX = sensorData.wx;
@@ -347,7 +367,7 @@ class DroneIMULogger {
 
     this.gyroMagnitude = Math.sqrt(this.gyroX * this.gyroX + this.gyroY * this.gyroY + this.gyroZ * this.gyroZ);
 
-    // BMP180 Barometric Sensor inputs
+    // Barometric / Temperature inputs
     if (isFiniteNumber(sensorData.pressure)) this.pressureHpa = sensorData.pressure;
     else if (isFiniteNumber(sensorData.press)) this.pressureHpa = sensorData.press;
     else if (isFiniteNumber(sensorData.p)) this.pressureHpa = sensorData.p;
@@ -369,7 +389,7 @@ class DroneIMULogger {
 
     const pill = document.getElementById('imuHardwarePill');
     if (pill) {
-      pill.textContent = 'L3GD20H & BMP180 ACTIVE';
+      pill.textContent = 'ESP32 IMU ACTIVE';
       pill.className = 'v-tag v-tag-rec text-emerald';
     }
   }
@@ -931,43 +951,33 @@ class DroneIMULogger {
     this.currentIMU = sample;
 
     // Push into rolling waveform history buffer
-    this.history.time.push(sample.flightTime);
-    this.history.gyroX.push(sample.gyroX);
-    this.history.gyroY.push(sample.gyroY);
-    this.history.gyroZ.push(sample.gyroZ);
-    this.history.pressure.push(sample.pressureHpa);
-    this.history.altitude.push(sample.baroAltitudeM);
-    // Legacy support
-    this.history.roll.push(sample.rollDeg);
-    this.history.pitch.push(sample.pitchDeg);
-    this.history.yaw.push(sample.yawDeg);
-    this.history.accelZ.push(sample.accelZ);
-    this.history.totalG.push(sample.totalG);
-    this.history.gyroRoll.push(sample.gyroRollRate);
-    this.history.gyroPitch.push(sample.gyroPitchRate);
-    this.history.gyroYaw.push(sample.gyroYawRate);
-    this.history.posX.push(sample.posX);
-    this.history.posY.push(sample.posY);
-    this.history.posZ.push(sample.posZ);
+    const safePush = (arr, val) => {
+      if (arr && Array.isArray(arr)) arr.push(val);
+    };
+    safePush(this.history.time, sample.flightTime);
+    safePush(this.history.gyroX, sample.gyroX);
+    safePush(this.history.gyroY, sample.gyroY);
+    safePush(this.history.gyroZ, sample.gyroZ);
+    safePush(this.history.pressure, sample.pressureHpa);
+    safePush(this.history.altitude, sample.baroAltitudeM);
+    safePush(this.history.roll, sample.rollDeg);
+    safePush(this.history.pitch, sample.pitchDeg);
+    safePush(this.history.yaw, sample.yawDeg);
+    safePush(this.history.accelZ, sample.accelZ);
+    safePush(this.history.totalG, sample.totalG);
+    safePush(this.history.gyroRoll, sample.gyroRollRate);
+    safePush(this.history.gyroPitch, sample.gyroPitchRate);
+    safePush(this.history.gyroYaw, sample.gyroYawRate);
+    safePush(this.history.posX, sample.posX);
+    safePush(this.history.posY, sample.posY);
+    safePush(this.history.posZ, sample.posZ);
 
-    while (this.history.gyroX.length > this.historyLen) {
-      this.history.time.shift();
-      this.history.gyroX.shift();
-      this.history.gyroY.shift();
-      this.history.gyroZ.shift();
-      this.history.pressure.shift();
-      this.history.altitude.shift();
-      this.history.roll.shift();
-      this.history.pitch.shift();
-      this.history.yaw.shift();
-      this.history.accelZ.shift();
-      this.history.totalG.shift();
-      this.history.gyroRoll.shift();
-      this.history.gyroPitch.shift();
-      this.history.gyroYaw.shift();
-      this.history.posX.shift();
-      this.history.posY.shift();
-      this.history.posZ.shift();
+    if (this.history.gyroX && Array.isArray(this.history.gyroX)) {
+      while (this.history.gyroX.length > this.historyLen) {
+        for (const k in this.history) {
+          if (Array.isArray(this.history[k])) this.history[k].shift();
+        }
+      }
     }
 
     // Append to Flight Data Logger Buffer if recording is active AND change is detected!
