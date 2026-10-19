@@ -294,6 +294,49 @@
             </div>
           </div>
 
+          <!-- REAL-TIME CALCULATED APPLIED THRUST & UNIT SELECTOR -->
+          <div class="cockpit-thrust-panel" title="Real-Time Calculated Thrust Applied by Propellers">
+            <div class="thrust-header-row">
+              <div class="thrust-label-group">
+                <span class="thrust-badge-dot"></span>
+                <span class="thrust-title">APPLIED THRUST (CALCULATED)</span>
+                <span id="thrustFlightStateTag" class="thrust-state-tag tag-idle">IDLE</span>
+              </div>
+              <!-- Unit Selector Options: % | gf | N | TWR -->
+              <div class="thrust-unit-selector" role="group" aria-label="Thrust Unit Options">
+                <button type="button" class="thrust-unit-btn active" data-unit="pct" id="btnThrustUnitPct" title="Show Thrust as Percentage (%)">%</button>
+                <button type="button" class="thrust-unit-btn" data-unit="gf" id="btnThrustUnitGf" title="Show Thrust in Grams-Force (gf)">gf</button>
+                <button type="button" class="thrust-unit-btn" data-unit="n" id="btnThrustUnitN" title="Show Thrust in Newtons (N)">N</button>
+                <button type="button" class="thrust-unit-btn" data-unit="twr" id="btnThrustUnitTwr" title="Show Thrust-to-Weight Ratio (TWR)">TWR</button>
+              </div>
+            </div>
+
+            <!-- Primary Metric Display -->
+            <div class="thrust-display-row">
+              <div class="thrust-main-val-wrap">
+                <span id="dispAppliedThrust" class="thrust-main-val">0.0%</span>
+                <span id="dispAppliedThrustSub" class="thrust-sub-val">(0.0 gf &bull; 0.00 N)</span>
+              </div>
+              <div class="thrust-twr-badge" id="thrustTwrBadge" title="Calculated Dynamic Thrust-to-Weight Ratio">
+                <span class="thrust-twr-lbl">TWR</span>
+                <span id="dispThrustTwrVal" class="thrust-twr-num">0.00x</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Linear Thrust Meter Bar -->
+            <div class="thrust-meter-track" title="Dynamic Motor Thrust Level">
+              <div id="thrustMeterBar" class="thrust-meter-bar" style="width: 0%;"></div>
+              <div class="thrust-hover-mark" style="left: 48.6%;" title="Hover Equilibrium (TWR = 1.00x / 90 gf)"></div>
+            </div>
+
+            <!-- Dynamic Telemetry Footer -->
+            <div class="thrust-detail-row">
+              <span class="thrust-detail-item">CMD: <b id="dispThrustRawThr">0</b>/255</span>
+              <span class="thrust-detail-item">VERT LIFT: <b id="dispThrustVertLift">0.0 gf</b></span>
+              <span class="thrust-detail-item">LOAD: <b id="dispThrustMotorLoad">BALANCED</b></span>
+            </div>
+          </div>
+
           <!-- Sensor Characteristic Notice -->
           <div class="cockpit-sensor-notice">
             <span><b>L3GD20H:</b> Angular rates only &bull; <b>BMP180:</b> Pressure alt (rel to P₀)</span>

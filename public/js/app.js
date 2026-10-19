@@ -148,6 +148,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnHandshake = document.getElementById('btnHandshake');
   const btnEmergency = document.getElementById('btnEmergency');
 
+  // Applied Thrust Monitor Elements (ESP32 I2C Card)
+  let thrustUnit = localStorage.getItem('rc_thrust_unit') || 'pct'; // 'pct' | 'gf' | 'n' | 'twr'
+  const dispAppliedThrust = document.getElementById('dispAppliedThrust');
+  const dispAppliedThrustSub = document.getElementById('dispAppliedThrustSub');
+  const thrustFlightStateTag = document.getElementById('thrustFlightStateTag');
+  const thrustTwrBadge = document.getElementById('thrustTwrBadge');
+  const dispThrustTwrVal = document.getElementById('dispThrustTwrVal');
+  const thrustMeterBar = document.getElementById('thrustMeterBar');
+  const dispThrustRawThr = document.getElementById('dispThrustRawThr');
+  const dispThrustVertLift = document.getElementById('dispThrustVertLift');
+  const dispThrustMotorLoad = document.getElementById('dispThrustMotorLoad');
+  const btnThrustUnitPct = document.getElementById('btnThrustUnitPct');
+  const btnThrustUnitGf = document.getElementById('btnThrustUnitGf');
+  const btnThrustUnitN = document.getElementById('btnThrustUnitN');
+  const btnThrustUnitTwr = document.getElementById('btnThrustUnitTwr');
+
   // Video & FPV
   const videoCanvas = document.getElementById('videoCanvas');
   const standbyOverlay = document.getElementById('standbyOverlay');
@@ -480,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (attitudeCanvasMaster) DroneHUD.renderAttitudeSphere(attitudeCanvasMaster, masterDrone.roll, masterDrone.pitch);
     if (attitudeCanvas) DroneHUD.renderAttitudeSphere(attitudeCanvas, masterDrone.roll, masterDrone.pitch);
+    updateAppliedThrustUI();
   }
 
   function updateSlaveUI() {
@@ -552,6 +569,148 @@ document.addEventListener('DOMContentLoaded', () => {
     const deltaVy = masterDrone.vy - slaveDrone.vy;
     if (swarmDeltaVx) swarmDeltaVx.textContent = `${deltaVx >= 0 ? '+' : ''}${deltaVx.toFixed(2)}`;
     if (swarmDeltaVy) swarmDeltaVy.textContent = `${deltaVy >= 0 ? '+' : ''}${deltaVy.toFixed(2)}`;
+  }
+
+  // ----------------- APPLIED THRUST REAL-TIME CALCULATION ----------------- //
+  const thrustUnitBtns = {
+    pct: btnThrustUnitPct,
+    gf: btnThrustUnitGf,
+    n: btnThrustUnitN,
+    twr: btnThrustUnitTwr
+  };
+
+  function setThrustUnit(unit) {
+    if (!['pct', 'gf', 'n', 'twr'].includes(unit)) return;
+    thrustUnit = unit;
+    try { localStorage.setItem('rc_thrust_unit', unit); } catch (_) {}
+    Object.keys(thrustUnitBtns).forEach(k => {
+      if (thrustUnitBtns[k]) {
+        thrustUnitBtns[k].classList.toggle('active', k === unit);
+      }
+    });
+    updateAppliedThrustUI();
+  }
+
+  function updateAppliedThrustUI() {
+    if (!dispAppliedThrust) return;
+
+    const rawThr = state.throttle || 0;
+    const isAirborne = !!state.isAirborne;
+    const isFastFly = !!state.is_fast_fly;
+    const isEstop = !!state.is_emergency_stop || !!state.is_fast_drop;
+
+    // Physical model parameters for E88 micro quadcopter:
+    // ~90g dry mass with battery (~0.883 N gravitational weight)
+    const massGf = 90.0;
+    const hoverThr = 128.0;
+
+    let totalThrustGf = 0.0;
+    let vertLiftGf = 0.0;
+    let thrustPct = 0.0;
+    let thrustN = 0.0;
+    let twr = 0.0;
+    let flightState = 'IDLE';
+    let flightStateClass = 'tag-idle';
+
+    if (isEstop || (!isAirborne && !isFastFly && rawThr < 15)) {
+      totalThrustGf = 0.0;
+      vertLiftGf = 0.0;
+      thrustPct = 0.0;
+      thrustN = 0.0;
+      twr = 0.0;
+      flightState = isEstop ? 'E-STOP' : 'IDLE';
+      flightStateClass = 'tag-idle';
+    } else {
+      // Commanded base thrust with aerodynamic curve:
+      // Hover at rawThr = 128 gives 90 gf (1.00x TWR)
+      // Max punchout at rawThr = 255 gives ~185 gf (2.05x TWR)
+      const baseThrustGf = massGf * Math.pow(Math.max(0.01, rawThr / hoverThr), 1.25);
+
+      // Attitude tilt compensation (Roll and Pitch angles in radians)
+      const rollDeg = Math.abs(masterDrone.roll || (window.droneImu ? window.droneImu.curRollDeg : 0));
+      const pitchDeg = Math.abs(masterDrone.pitch || (window.droneImu ? window.droneImu.curPitchDeg : 0));
+      const rollRad = (rollDeg * Math.PI) / 180.0;
+      const pitchRad = (pitchDeg * Math.PI) / 180.0;
+      const cosTilt = Math.max(0.35, Math.cos(rollRad) * Math.cos(pitchRad));
+
+      // Aerodynamic thrust vector applied by propellers to maintain altitude and trajectory
+      totalThrustGf = isAirborne ? (baseThrustGf / cosTilt) : baseThrustGf;
+      vertLiftGf = totalThrustGf * cosTilt;
+      thrustN = (totalThrustGf * 9.80665) / 1000.0;
+      twr = totalThrustGf / massGf;
+      thrustPct = Math.min(100.0, Math.max(0.0, (totalThrustGf / 185.0) * 100.0));
+
+      if (!isAirborne && rawThr < 135) {
+        flightState = 'SPOOL';
+        flightStateClass = 'tag-idle';
+      } else if (twr > 1.6) {
+        flightState = 'MAX POWER';
+        flightStateClass = 'tag-max';
+      } else if (twr > 1.1) {
+        flightState = 'ASCENT';
+        flightStateClass = 'tag-ascent';
+      } else if (twr < 0.9) {
+        flightState = 'DESCENT';
+        flightStateClass = 'tag-descent';
+      } else {
+        flightState = 'HOVER';
+        flightStateClass = 'tag-hover';
+      }
+    }
+
+    // Format primary numerical display based on selected unit
+    if (thrustUnit === 'pct') {
+      dispAppliedThrust.textContent = `${thrustPct.toFixed(1)}%`;
+      if (dispAppliedThrustSub) dispAppliedThrustSub.textContent = `(${totalThrustGf.toFixed(1)} gf • ${thrustN.toFixed(2)} N)`;
+    } else if (thrustUnit === 'gf') {
+      dispAppliedThrust.textContent = `${totalThrustGf.toFixed(1)} gf`;
+      if (dispAppliedThrustSub) dispAppliedThrustSub.textContent = `(${thrustPct.toFixed(1)}% • ${thrustN.toFixed(2)} N)`;
+    } else if (thrustUnit === 'n') {
+      dispAppliedThrust.textContent = `${thrustN.toFixed(2)} N`;
+      if (dispAppliedThrustSub) dispAppliedThrustSub.textContent = `(${totalThrustGf.toFixed(1)} gf • ${thrustPct.toFixed(1)}%)`;
+    } else if (thrustUnit === 'twr') {
+      dispAppliedThrust.textContent = `${twr.toFixed(2)}x TWR`;
+      if (dispAppliedThrustSub) dispAppliedThrustSub.textContent = `(${totalThrustGf.toFixed(1)} gf • ${thrustN.toFixed(2)} N)`;
+    }
+
+    // Dynamic linear meter bar width
+    if (thrustMeterBar) {
+      thrustMeterBar.style.width = `${Math.min(100, Math.max(0, thrustPct)).toFixed(1)}%`;
+    }
+
+    // Flight state tag
+    if (thrustFlightStateTag) {
+      thrustFlightStateTag.textContent = flightState;
+      thrustFlightStateTag.className = `thrust-state-tag ${flightStateClass}`;
+    }
+
+    // TWR Badge
+    if (dispThrustTwrVal) {
+      dispThrustTwrVal.textContent = `${twr.toFixed(2)}x`;
+      if (twr < 0.2) dispThrustTwrVal.style.color = '#94a3b8';
+      else if (twr < 0.9) dispThrustTwrVal.style.color = '#38bdf8';
+      else if (twr <= 1.15) dispThrustTwrVal.style.color = '#22c55e';
+      else if (twr <= 1.55) dispThrustTwrVal.style.color = '#f59e0b';
+      else dispThrustTwrVal.style.color = '#ef4444';
+    }
+
+    // Micro telemetry footer
+    if (dispThrustRawThr) dispThrustRawThr.textContent = `${rawThr}`;
+    if (dispThrustVertLift) dispThrustVertLift.textContent = `${vertLiftGf.toFixed(1)} gf`;
+
+    if (dispThrustMotorLoad) {
+      const dR = (state.roll || 128) - 128;
+      const dP = (state.pitch || 128) - 128;
+      if (Math.abs(dR) > 15 || Math.abs(dP) > 15) {
+        if (Math.abs(dR) > Math.abs(dP)) {
+          dispThrustMotorLoad.textContent = dR > 0 ? 'ROLL R (58/42)' : 'ROLL L (42/58)';
+        } else {
+          dispThrustMotorLoad.textContent = dP > 0 ? 'PITCH F (58/42)' : 'PITCH B (42/58)';
+        }
+      } else {
+        dispThrustMotorLoad.textContent = (rawThr > 10 && isAirborne) ? 'BALANCED 25%' : 'STANDBY';
+      }
+    }
   }
 
   // ----------------- CONNECT / DISCONNECT SERIAL CONTROLLERS ----------------- //
@@ -1673,6 +1832,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateMasterUI();
     updateSlaveUI();
     updateRelativeKinematicsUI();
+    updateAppliedThrustUI();
   }, 40);
 
   // ----------------- ACTION BUTTON EVENTS ----------------- //
@@ -1694,6 +1854,13 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnBtStop) btnBtStop.addEventListener('click', triggerSwarmEmergency);
   if (btnBtPing) btnBtPing.addEventListener('click', triggerStatusQuery);
   updateBridgeControlAvailability();
+
+  // Thrust Unit Selector Listeners
+  if (btnThrustUnitPct) btnThrustUnitPct.addEventListener('click', () => setThrustUnit('pct'));
+  if (btnThrustUnitGf) btnThrustUnitGf.addEventListener('click', () => setThrustUnit('gf'));
+  if (btnThrustUnitN) btnThrustUnitN.addEventListener('click', () => setThrustUnit('n'));
+  if (btnThrustUnitTwr) btnThrustUnitTwr.addEventListener('click', () => setThrustUnit('twr'));
+  setThrustUnit(thrustUnit);
 
   // ----------------- VIRTUAL JOYSTICKS ----------------- //
   new VirtualJoystick('leftJoystickWrapper', 'leftJoystickNipple', (x, y) => {

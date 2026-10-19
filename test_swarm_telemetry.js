@@ -158,5 +158,60 @@ assert.strictEqual(COMMAND_KEYS.calibrate_gyro, 'G');
 assert.strictEqual(COMMAND_KEYS.status_query, 'P');
 assert.strictEqual(COMMAND_KEYS.swarm_sync, 'M');
 
-console.log('✅ All Swarm Telemetry, Binary JPEG parser, Kinematics, and Command assertions passed successfully!');
+// 5. Applied Thrust physics calculation assertions
+function calculateAppliedThrust(state, masterDrone) {
+  const rawThr = state.throttle || 0;
+  const isAirborne = !!state.isAirborne;
+  const isFastFly = !!state.is_fast_fly;
+  const isEstop = !!state.is_emergency_stop || !!state.is_fast_drop;
+  const massGf = 90.0;
+  const hoverThr = 128.0;
+
+  if (isEstop || (!isAirborne && !isFastFly && rawThr < 15)) {
+    return { pct: 0.0, thrustGf: 0.0, thrustN: 0.0, twr: 0.0, status: 'IDLE' };
+  }
+
+  const baseThrustGf = massGf * Math.pow(Math.max(0.01, rawThr / hoverThr), 1.25);
+  const rollDeg = Math.abs(masterDrone.roll || 0);
+  const pitchDeg = Math.abs(masterDrone.pitch || 0);
+  const cosTilt = Math.max(0.35, Math.cos((rollDeg * Math.PI) / 180.0) * Math.cos((pitchDeg * Math.PI) / 180.0));
+  const totalThrustGf = isAirborne ? (baseThrustGf / cosTilt) : baseThrustGf;
+  const thrustN = (totalThrustGf * 9.80665) / 1000.0;
+  const twr = totalThrustGf / massGf;
+  const pct = Math.min(100.0, Math.max(0.0, (totalThrustGf / 185.0) * 100.0));
+
+  let status = 'HOVER';
+  if (!isAirborne && rawThr < 135) status = 'SPOOL';
+  else if (twr > 1.6) status = 'MAX POWER';
+  else if (twr > 1.1) status = 'ASCENT';
+  else if (twr < 0.9) status = 'DESCENT';
+
+  return { pct, thrustGf: totalThrustGf, thrustN, twr, status };
+}
+
+// Case A: Disarmed / Idle on ground
+const idleThrust = calculateAppliedThrust({ throttle: 0, isAirborne: false }, { roll: 0, pitch: 0 });
+assert.strictEqual(idleThrust.thrustGf, 0.0);
+assert.strictEqual(idleThrust.twr, 0.0);
+assert.strictEqual(idleThrust.status, 'IDLE');
+
+// Case B: Hover equilibrium at throttle 128 (level orientation)
+const hoverThrust = calculateAppliedThrust({ throttle: 128, isAirborne: true }, { roll: 0, pitch: 0 });
+assert.strictEqual(Math.round(hoverThrust.thrustGf), 90, 'Hover thrust must equal drone weight (90 gf)');
+assert.strictEqual(hoverThrust.twr.toFixed(2), '1.00', 'Hover TWR must be 1.00x');
+assert.strictEqual(hoverThrust.thrustN.toFixed(2), '0.88', 'Hover thrust must be ~0.88 N');
+assert.strictEqual(hoverThrust.status, 'HOVER');
+
+// Case C: Maximum punchout at throttle 255
+const maxThrust = calculateAppliedThrust({ throttle: 255, isAirborne: true }, { roll: 0, pitch: 0 });
+assert(maxThrust.thrustGf > 180, 'Full throttle must produce over 180 gf');
+assert(maxThrust.twr > 2.0, 'Full throttle TWR must exceed 2.0x');
+assert.strictEqual(maxThrust.status, 'MAX POWER');
+
+// Case D: Emergency Stop must immediately cut thrust to 0
+const estopThrust = calculateAppliedThrust({ throttle: 200, isAirborne: true, is_emergency_stop: true }, { roll: 0, pitch: 0 });
+assert.strictEqual(estopThrust.thrustGf, 0.0);
+assert.strictEqual(estopThrust.twr, 0.0);
+
+console.log('✅ All Swarm Telemetry, Binary JPEG parser, Kinematics, Command, and Applied Thrust assertions passed successfully!');
 

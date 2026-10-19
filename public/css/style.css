@@ -1748,6 +1748,233 @@ button:disabled {
   color: var(--text-secondary);
 }
 
+/* ==================== COCKPIT APPLIED THRUST PANEL ==================== */
+.cockpit-thrust-panel {
+  background: #05070a;
+  border: 1px solid rgba(6, 182, 212, 0.24);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.thrust-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.thrust-label-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.thrust-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #06b6d4;
+  box-shadow: 0 0 6px #06b6d4;
+  display: inline-block;
+  animation: pulseThrust 2s infinite ease-in-out;
+}
+
+@keyframes pulseThrust {
+  0%, 100% { opacity: 0.7; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); box-shadow: 0 0 9px #06b6d4; }
+}
+
+.thrust-title {
+  font-size: 8.5px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.thrust-state-tag {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.thrust-state-tag.tag-idle {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.thrust-state-tag.tag-hover {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.thrust-state-tag.tag-ascent {
+  background: rgba(6, 182, 212, 0.18);
+  color: #06b6d4;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+}
+
+.thrust-state-tag.tag-descent {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.thrust-state-tag.tag-max {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  animation: pulseThrust 0.8s infinite alternate;
+}
+
+/* Unit selector buttons */
+.thrust-unit-selector {
+  display: inline-flex;
+  background: #0b0f14;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px;
+  gap: 1px;
+}
+
+.thrust-unit-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.1;
+}
+
+.thrust-unit-btn:hover {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.thrust-unit-btn.active {
+  background: #06b6d4;
+  color: #000000;
+  font-weight: 800;
+  box-shadow: 0 0 6px rgba(6, 182, 212, 0.4);
+}
+
+/* Primary Metric Row */
+.thrust-display-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.thrust-main-val-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.thrust-main-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  min-width: 65px;
+}
+
+.thrust-sub-val {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.thrust-twr-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #0b0f17;
+  border: 1px solid var(--border-default);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.thrust-twr-lbl {
+  font-size: 7.5px;
+  font-family: var(--font-mono);
+  color: #64748b;
+  font-weight: 700;
+}
+
+.thrust-twr-num {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: #22c55e;
+}
+
+/* Linear Meter Track & Bar */
+.thrust-meter-track {
+  width: 100%;
+  height: 6px;
+  background: #0b0f14;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.thrust-meter-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #06b6d4 0%, #22c55e 50%, #f59e0b 80%, #ef4444 100%);
+  border-radius: 2px;
+  transition: width 0.08s ease-out;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.5);
+}
+
+.thrust-hover-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.6);
+  z-index: 2;
+  box-shadow: 0 0 3px #ffffff;
+}
+
+/* Detail subgrid row */
+.thrust-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: #64748b;
+  border-top: 1px dashed rgba(255, 255, 255, 0.06);
+  padding-top: 4px;
+}
+
+.thrust-detail-item b {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
 .cockpit-imu-foot {
   display: flex;
   gap: 6px;
