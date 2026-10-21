@@ -6,7 +6,7 @@ import urllib.request
 
 try:
     import av
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image
 except ImportError as e:
     sys.stderr.write(f"[RTSP Relay] Missing av or PIL: {e}\n")
     sys.exit(1)
@@ -46,7 +46,7 @@ def probe_endpoint(url, timeout_sec=0.5):
 def stream_http_mjpeg(url):
     """Streams multipart HTTP MJPEG directly with zero re-encoding overhead."""
     if not probe_endpoint(url, timeout_sec=0.5):
-        sys.stderr.write(f"[HTTP Relay] Endpoint {url} unreachable (offline). Fast fallback to standby stream.\n")
+        sys.stderr.write(f"[HTTP Relay] Endpoint {url} unreachable (offline). Retrying.\n")
         return False
     sys.stderr.write(f"[HTTP Relay] Connecting to HTTP stream: {url}...\n")
     try:
@@ -59,7 +59,7 @@ def stream_http_mjpeg(url):
             stat_time = time.time()
 
             while True:
-                chunk = resp.read(8192)
+                chunk = resp.read1(8192)
                 if not chunk:
                     break
                 buffer += chunk
@@ -95,7 +95,7 @@ def stream_http_mjpeg(url):
 def stream_rtsp_single(url, transport):
     """Streams RTSP video with low latency, stable buffering, and fast frame passthrough."""
     if not probe_endpoint(url, timeout_sec=0.5):
-        sys.stderr.write(f"[RTSP Relay] Hardware endpoint {url} unreachable (offline). Fast fallback to standby stream.\n")
+        sys.stderr.write(f"[RTSP Relay] Hardware endpoint {url} unreachable (offline). Retrying.\n")
         return False
     sys.stderr.write(f"[RTSP Relay] Connecting to {url} via {transport.upper()}...\n")
     options = {
@@ -109,7 +109,7 @@ def stream_rtsp_single(url, transport):
     }
     container = None
     try:
-        container = av.open(url, options=options)
+        container = av.open(url, options=options, timeout=(4, 4))
         if not container.streams.video:
             return False
         stream = container.streams.video[0]
@@ -163,55 +163,6 @@ def stream_rtsp_single(url, transport):
             except Exception:
                 pass
 
-def generate_standby_frames(duration_sec=3.0):
-    """Generates dynamic live 30 FPS FPV camera stream JPEG frames while RTSP hardware is reconnecting."""
-    w, h = 640, 360
-    fps = 30
-    total_frames = int(duration_sec * fps)
-    start_time = time.time()
-
-    for i in range(total_frames):
-        img = Image.new('RGB', (w, h), color=(10, 24, 46))
-        draw = ImageDraw.Draw(img)
-
-        # Dynamic perspective horizon tilt & motion
-        cy = h // 2 + int(8 * (i % 60 - 30) / 30.0)
-        draw.rectangle([0, cy, w, h], fill=(14, 56, 38))
-        draw.line([(0, cy), (w, cy)], fill=(0, 240, 255), width=2)
-
-        # 3D Grid lines moving forward
-        grid_offset = int((i * 4) % 25)
-        for y in range(cy + grid_offset, h, 25):
-            draw.line([(0, y), (w, y)], fill=(0, 180, 200), width=1)
-        for vx in range(0, w, 50):
-            draw.line([(w // 2, cy), (vx, h)], fill=(0, 140, 160), width=1)
-
-        # Crosshair Reticle
-        cx = w // 2
-        draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=(255, 204, 0))
-        draw.line([(cx - 35, cy), (cx - 10, cy)], fill=(255, 204, 0), width=2)
-        draw.line([(cx + 10, cy), (cx + 35, cy)], fill=(255, 204, 0), width=2)
-        draw.line([(cx, cy - 25), (cx, cy - 10)], fill=(255, 204, 0), width=2)
-
-        # Top & Bottom Tactical HUD Overlay
-        time_str = time.strftime("%H:%M:%S")
-        draw.rectangle([10, 10, 280, 32], fill=(4, 12, 24, 200), outline=(0, 240, 255))
-        draw.text((16, 14), f"CAMERA: FPV STREAM | 30 FPS", fill=(0, 240, 255))
-        draw.rectangle([w - 180, 10, w - 10, 32], fill=(4, 12, 24, 200), outline=(0, 240, 255))
-        draw.text((w - 174, 14), f"TIME: {time_str}", fill=(255, 255, 255))
-
-        draw.rectangle([10, h - 30, w - 10, h - 10], fill=(4, 12, 24, 200), outline=(0, 180, 200))
-        draw.text((16, h - 26), f"TARGET: {TARGET_URL} | STANDBY SYNTHESIS ACTIVE", fill=(200, 220, 240))
-
-        buf = io.BytesIO()
-        img.save(buf, format='JPEG', quality=85)
-        write_frame_to_stdout(buf.getvalue())
-
-        target_time = start_time + (i + 1) / fps
-        sleep_dur = target_time - time.time()
-        if sleep_dur > 0:
-            time.sleep(sleep_dur)
-
 def main():
     transports = ['udp', 'tcp']
     t_idx = 0
@@ -224,8 +175,8 @@ def main():
             success = stream_rtsp_single(TARGET_URL, current_transport)
         
         if not success:
-            sys.stderr.write("[RTSP Relay] RTSP hardware offline — Generating smooth FPV standby video stream...\n")
-            generate_standby_frames(3.0)
+            sys.stderr.write("[RTSP Relay] Camera offline. Retrying...\n")
+            time.sleep(3)
 
         t_idx += 1
         time.sleep(0.2)
