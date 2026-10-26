@@ -41,6 +41,10 @@ tmp/
 
 # Scratch & Temporary Testing Scripts
 scratch/
+fleet.local.json
+fleet.keys.json
+Swamp/Board.h
+telemetry/
 
 # Operating System Files
 .DS_Store
