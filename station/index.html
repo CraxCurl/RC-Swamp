@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SWAMP • Fleet station</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5">
+            <circle cx="10" cy="10" r="7" />
+            <circle cx="30" cy="10" r="7" />
+            <circle cx="10" cy="30" r="7" />
+            <circle cx="30" cy="30" r="7" />
+            <path d="M10 10L30 30M30 10L10 30" /></svg
+          >SWAMP
+        </div>
+        <nav>
+          <button class="selected" data-tab="fleet"><i data-i="grid"></i>Fleet</button
+          ><button data-tab="motion"><i data-i="pulse"></i>Telemetry</button
+          ><button data-tab="events"><i data-i="list"></i>Activity</button>
+        </nav>
+        <div class="right">
+          <span class="status" id="server">Reconnecting</span
+          ><button class="quiet" id="guide"><i data-i="book"></i>Setup guide</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <div>
+          <div class="over">GROUND STATION <b>/</b> ESP-NOW</div>
+          <h1>Fleet overview</h1>
+        </div>
+        <button class="primary" id="connect"><i data-i="plus"></i>Connect hub</button>
+      </div>
+      <div class="metrics" id="summary">
+        <div>
+          <i data-i="hub"></i><span>USB hubs<strong id="hubCount">0</strong></span>
+        </div>
+        <div>
+          <i data-i="drone"></i><span>Connected drones<strong id="droneCount">0</strong></span>
+        </div>
+        <div>
+          <i data-i="pulse"></i><span>Active IMUs<strong id="imuCount">0</strong></span>
+        </div>
+        <div>
+          <i data-i="clock"></i><span>Session time<strong id="clock">00:00:00</strong></span>
+        </div>
+      </div>
+      <section id="idle">
+        <div class="hero panel">
+          <div class="intro">
+            <span class="eyebrow" id="stage"><em></em> STANDBY</span>
+            <h2 id="emptyTitle">Connect your fleet</h2>
+            <p id="emptyDetail">
+              Plug your ESP32 hub into this computer, then choose its USB port. Paired drones will appear
+              here automatically.
+            </p>
+            <button class="secondary" id="choose"><i data-i="usb"></i>Choose USB port</button>
+          </div>
+          <img src="/airframe.svg" alt="" class="art" />
+        </div>
+      </section>
+      <section class="workspace" hidden id="workspace">
+        <aside class="panel">
+          <h3><i data-i="drone"></i>Drones</h3>
+          <div id="roster"></div>
+        </aside>
+        <div class="detail">
+          <div class="panel">
+            <div class="row strip">
+              <h3 id="name"></h3>
+              <span id="link" class="status"></span>
+            </div>
+            <div id="camera" hidden>
+              <div class="row tools">
+                <div class="tabs">
+                  <button data-lens="1"><i data-i="front"></i>Front</button
+                  ><button data-lens="2"><i data-i="down"></i>Bottom</button>
+                </div>
+                <div class="tabs">
+                  <button id="save" disabled title="Save snapshot"><i data-i="snap"></i>Snapshot</button
+                  ><button id="expand" title="Expand preview"><i data-i="expand"></i></button
+                  ><button id="stop">Stop</button>
+                </div>
+              </div>
+              <div class="screen" id="screen">
+                <img id="preview" hidden alt="Drone camera preview" />
+                <p id="notice"></p>
+                <small id="label" hidden></small>
+              </div>
+            </div>
+            <dl id="info"></dl>
+          </div>
+          <div class="panel sensor">
+            <div class="row strip">
+              <h3><i data-i="pulse"></i><span id="model">Motion</span></h3>
+              <a id="export" class="quiet"><i data-i="download"></i>Export CSV</a>
+            </div>
+            <p id="sensorState"></p>
+            <div id="readings"></div>
+            <div id="chart" hidden>
+              <div class="row">
+                <span>Acceleration · g</span>
+                <div class="legend"><b>X</b><b>Y</b><b>Z</b></div>
+              </div>
+              <canvas height="135"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="panel" id="activity">
+        <div class="row strip">
+          <h3><i data-i="list"></i>Station activity</h3>
+          <button id="all" class="plain">View all <i data-i="arrow"></i></button>
+        </div>
+        <div id="lines"></div>
+      </div>
+      <footer><span>SWAMP &nbsp; / &nbsp; LOCAL STATION</span><span id="date"></span></footer>
+    </main>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <button class="quiet" id="close" aria-label="Close"><i data-i="x"></i></button>
+      </div>
+      <section id="picker">
+        <p>Choose the USB coordinator running SWAMP firmware. Close Arduino Serial Monitor first.</p>
+        <div id="hubs"></div>
+        <div class="row">
+          <label for="ports">Available serial ports</label
+          ><button id="refresh" class="plain">Refresh <i data-i="refresh"></i></button>
+        </div>
+        <select id="ports"></select>
+        <p id="error" role="alert"></p>
+        <button class="primary" id="open">Connect hub</button>
+      </section>
+      <section id="instructions">
+        <ol>
+          <li>
+            <strong>Identify your boards</strong>
+            <p>
+              Use a USB ESP32 hub for each Wi-Fi channel and one ESP32 per drone. Run
+              <code>npm run board -- identify</code>, flash <code>Swamp/Swamp.ino</code> and read each
+              station MAC at 921600 baud.
+            </p>
+          </li>
+          <li>
+            <strong>Pair and flash</strong>
+            <p>
+              Copy <code>fleet.example.json</code> to <code>fleet.local.json</code>. Set real MACs, SSIDs
+              and channels. Generate and upload each board separately with
+              <code>npm run board -- hub-1</code> for channel 1 or <code>npm run board -- 1</code> for
+              drone 1.
+            </p>
+          </li>
+          <li>
+            <strong>Check the IMU</strong>
+            <p>
+              Match SDA/SCL to your board’s configuration. GPIO 32/33 is the default, with 21/22 also
+              supported. Keep the module still at startup. See ESP32.md for wiring.
+            </p>
+          </li>
+          <li>
+            <strong>Bring the fleet online</strong>
+            <p>
+              Power the drones, connect the hub and select its port. A drone’s two lens choices appear
+              when its ESP32 joins its hotspot.
+            </p>
+          </li>
+        </ol>
+      </section>
+    </dialog>
+    <div role="alert" id="toast" hidden></div>
+  </body>
+</html>
