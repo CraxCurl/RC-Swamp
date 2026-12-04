@@ -4,10 +4,14 @@
   "description": "RC UFO Drone Real-time Web Cockpit & Ground Control Station",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "legacy": "node legacy-server.js",
+    "board": "node tools/board.js",
+    "test": "node --test tests/*.test.js && node test_protocol_calculations.js && node test_swarm_telemetry.js"
   },
   "dependencies": {
     "express": "^4.21.2",
+    "serialport": "^13.0.0",
     "ws": "^8.18.0"
   },
   "keywords": [
